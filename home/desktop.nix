@@ -50,9 +50,7 @@
     prismlauncher
     vintagestory
     rare
-    (pkgs.discord.override {
-      withVencord = true;
-    })
+    discord
     vencord
     mixxx
     rsi-launcher

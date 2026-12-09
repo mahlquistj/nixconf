@@ -9,6 +9,7 @@
       # ./obsidian-plugins/*.nix (team-relay.nix is deprecated, deliberately not listed)
       communityPlugins = map (p: pkgs.callPackage p { }) [
         ./obsidian-plugins/excalidraw.nix
+        ./obsidian-plugins/kanban.nix
         ./obsidian-plugins/relay.nix
       ];
       app = {

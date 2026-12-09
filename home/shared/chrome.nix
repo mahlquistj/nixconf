@@ -14,6 +14,8 @@
       {id = "leohhkagdnmgbpfbnflhjmnpcjpcjmgm";} # Vimium new tab
       {id = "cjpalhdlnbpafiamejdnhcphjbkeiagm";} # uBlock Origin
       {id = "kcmipingpfbohfjckomimmahknoddnke";} # Vicinae
+      {id = "khncfooichmfjbepaaaebmommgaepoid";} # Unhook
+      {id = "bbeaicapbccfllodepmimpkgecanonai";} # Blocktube
     ];
   };
 
