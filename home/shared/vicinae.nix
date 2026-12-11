@@ -2,11 +2,32 @@
   pkgs,
   inputs,
   ...
-}: {
+}: let
+  vicinaePkg = pkgs.vicinae;
+
+  # nixpkgs' vicinae does not ship the native messaging manifest in its output
+  # (only the flake's own package does); upstream instead writes it to
+  # ~/.mozilla|~/.zen/native-messaging-hosts at server startup, which requires
+  # those dirs to exist. Declare it so the browser integration works from a
+  # fresh profile. Values match upstream CMakeLists.txt
+  # (NATIVE_MESSAGING_HOST / FIREFOX_EXTENSION_ID).
+  vicinae-native-host = pkgs.writeTextDir "lib/mozilla/native-messaging-hosts/com.vicinae.vicinae.json" (builtins.toJSON {
+    name = "com.vicinae.vicinae";
+    description = "Vicinae Native Messaging Host";
+    path = "${vicinaePkg}/libexec/vicinae/vicinae-browser-link";
+    type = "stdio";
+    allowed_extensions = ["firefox@vicinae.com"];
+  });
+in {
   catppuccin.vicinae.enable = true;
+
+  # `services.vicinae.enableFirefoxIntegration` only wires programs.firefox; the
+  # Zen wrapper (and its native host list) is separate.
+  programs.zen-browser.nativeMessagingHosts = [vicinae-native-host];
+
   services.vicinae = {
     enable = true;
-    package = pkgs.vicinae;
+    package = vicinaePkg;
     systemd = {
       enable = true;
       autoStart = true;

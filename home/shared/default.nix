@@ -7,7 +7,7 @@
 }: {
   imports = [
     ./btop.nix
-    ./chrome.nix
+    # ./chrome.nix
     ./discord.nix
     # ./fish.nix
     # ./hyprland.nix
@@ -22,6 +22,7 @@
     ./obsidian.nix
     ./ollama.nix
     ./pi.nix
+    ./quickshell.nix
     # ./rio.nix
     ./rofi.nix
     # ./walker.nix
@@ -34,7 +35,7 @@
     # ./yabridge.nix
     ./yazi.nix
     ./zed.nix
-    ./quickshell.nix
+    ./zen.nix
   ];
 
   programs = {

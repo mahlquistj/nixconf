@@ -37,6 +37,11 @@ in {
           rust-overlay.overlays.default
           nurpkgs.overlays.default
           nix-citizen.overlays.default
+          # Evaluate the addons in the global pkgs instance so that
+          # nixpkgs.config.allowUnfree applies (inputs.firefox-addons.packages
+          # builds them with nixpkgs.legacyPackages, which has its own, empty
+          # config).
+          firefox-addons.overlays.default
           # Fix nix-citizen's dxvk: withSdl2/withGlfw pull in dependencies that
           # don't support Windows when cross-compiling via mingw32/mingwW64
           (final: prev: {
