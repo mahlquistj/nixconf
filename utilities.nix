@@ -67,7 +67,7 @@ in {
       fancontrol-gui.homeManagerModules.default
       catppuccin.homeModules.catppuccin
       spicetify-nix.homeManagerModules.spicetify
-      nvf.homeManagerModules.default
+      nvf.homeModules.default
       sops-nix.homeManagerModules.sops
       vicinae.homeManagerModules.default
       nix-index-database.homeModules.default

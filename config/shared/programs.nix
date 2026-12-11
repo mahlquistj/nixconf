@@ -6,16 +6,18 @@
   # Wrap chiaki-ng to prevent kvantum QML style crash
   # Kvantum provides a QtWidgets style plugin but no QML module,
   # causing chiaki-ng (a Qt Quick app) to fail loading Main.qml
-  chiaki-ng-wrapped = pkgs.symlinkJoin {
-    name = "chiaki-ng";
-    paths = [pkgs.chiaki-ng];
-    nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      wrapProgram $out/bin/chiaki \
-        --unset QT_STYLE_OVERRIDE \
-        --unset QT_QPA_PLATFORMTHEME
-    '';
-  };
+  #
+  # Taken out for now, as chiaki-ng is broken in nixpkgs currently
+  # chiaki-ng-wrapped = pkgs.symlinkJoin {
+  #   name = "chiaki-ng";
+  #   paths = [pkgs.chiaki-ng];
+  #   nativeBuildInputs = [pkgs.makeWrapper];
+  #   postBuild = ''
+  #     wrapProgram $out/bin/chiaki \
+  #       --unset QT_STYLE_OVERRIDE \
+  #       --unset QT_QPA_PLATFORMTHEME
+  #   '';
+  # };
 in {
   nixpkgs.config = {
     allowUnfree = true;
@@ -111,7 +113,7 @@ in {
     codex
 
     # Other
-    chiaki-ng-wrapped
+    # chiaki-ng-wrapped
     easyeffects
     obs-studio
     scc

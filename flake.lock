@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796062335,
-        "narHash": "sha256-/+b4lcestUO9DhuZV0SMwpS+eVDei15pgsYNc7rPo48=",
+        "lastModified": 1796848471,
+        "narHash": "sha256-NS8EQboVG177ygdV7DBwCGdXRx6GDvbRFAfSSfzkj98=",
         "owner": "mahlquistj",
         "repo": "artcraft-flake",
-        "rev": "24d6975982426335e3115bcd6e51b29317a72871",
+        "rev": "1b24c1bd02a4c2ef95950be88792897cefac6320",
         "type": "github"
       },
       "original": {
@@ -518,11 +518,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1796812678,
-        "narHash": "sha256-HMZvifrKrF2vSBKTXkQ0QHLZ7J57WG7jukAb/oTcchM=",
+        "lastModified": 1796910945,
+        "narHash": "sha256-Sk18inPA/bzZVPRSdRQOk47sEFNVGBweMQXxuRiDJLY=",
         "owner": "fufexan",
         "repo": "nix-gaming",
-        "rev": "70dc96628d656d5280a82f9c3e8d50129ae89b79",
+        "rev": "051cb0290294a1ef27c1862ac764280081f7c9c7",
         "type": "github"
       },
       "original": {
@@ -783,11 +783,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796846686,
-        "narHash": "sha256-lgCmJ+Gmy8N9EQVFoB6H4Uycsg0mjF1N3ey8R3bOj2o=",
+        "lastModified": 1796992532,
+        "narHash": "sha256-gDnzOySrRLs8CwYA7GfBrIIDbX3kP2B/mfblpOQfwVA=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "472d3da2195ce8d5bbea550ba3d167b0f8ae7978",
+        "rev": "3f6c2b5801927d963fd9fa6451609badb6726279",
         "type": "github"
       },
       "original": {
@@ -805,11 +805,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796823498,
-        "narHash": "sha256-cWMHDReQQvHZ5dGXxO9rTMpoik6b1Kaeuqo7g1CYcws=",
+        "lastModified": 1796960008,
+        "narHash": "sha256-Y99rNhgGBN58JDW/8FNzTKUqvN5pKpHbyJQJMyA3f1Y=",
         "owner": "NotAShelf",
         "repo": "nvf",
-        "rev": "00f737237fc93ad08225c7b0f7ac9a44eced8f0c",
+        "rev": "d12579292f2e25b0ba79a6eba3affb2908f27452",
         "type": "github"
       },
       "original": {
@@ -947,11 +947,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796826847,
-        "narHash": "sha256-YDaJSc5ZB3oIet8ib5qS0VUgVzPXY9R96CQ+pA+VtP0=",
+        "lastModified": 1796920792,
+        "narHash": "sha256-wDDXfhfm9ncWX2BpKq/OIiEDOtO59VcBGVnmJNZJJMQ=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "0e754f122e4ba67a11066ca5e6c469e421a083cc",
+        "rev": "33323a2a71411c41414a6cd8e761ec76e436a2cc",
         "type": "github"
       },
       "original": {
