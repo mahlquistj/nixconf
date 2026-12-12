@@ -4,7 +4,15 @@
   inputs,
   ...
 }: {
-  imports = [../shared ./gpu.nix];
+  imports = [../shared ./gpu.nix inputs.skwd-wall.nixosModules.default];
+
+  services.skwd-deck = {
+    enable = true;
+
+    extraPackages = with pkgs; [
+      steamcmd
+    ];
+  };
 
   boot = {
     kernelPackages = pkgs.linuxPackages_latest;

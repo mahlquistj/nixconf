@@ -50,8 +50,6 @@
     prismlauncher
     vintagestory
     rare
-    discord
-    vencord
     mixxx
     rsi-launcher
     (lutris.override {
