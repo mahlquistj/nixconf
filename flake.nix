@@ -2,8 +2,14 @@
   description = "My NixOS configurations";
 
   inputs = {
+    # Package channels
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-    pkgs-stable.url = "github:nixos/nixpkgs/nixos-25.05";
+    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-26.11";
+
+    # Nix flake structure helpers
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:vic/import-tree";
+    wrapper-modules = "github:BirdeeHub/nix-wrapper-modules";
 
     # Home manager
     home-manager = {
@@ -14,17 +20,6 @@
     # Nix index database
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Hyprlock
-    hyprlock = {
-      url = "github:hyprwm/hyprlock";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    niri = {
-      url = "github:myume/niri-flake/blur";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -58,11 +53,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Rio terminal
-    rio = {
-      url = "github:raphamorim/rio/3a51a09924016670e0982b6785233a171e8fdb48";
-    };
-
     # Rust overlay
     rust-overlay = {
       url = "github:oxalica/rust-overlay";
@@ -86,14 +76,7 @@
     hytale.url = "github:JPyke3/hytale-launcher-nix";
 
     # Vicinae
-    vicinae = {
-      url = "github:vicinaehq/vicinae/v0.29.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    vicinae-extensions = {
-      url = "github:vicinaehq/extensions";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    vicinae-extensions.url = "github:vicinaehq/extensions";
 
     artcraft = {
       url = "github:mahlquistj/artcraft-flake";
@@ -123,32 +106,8 @@
     };
   };
 
-  outputs = {
-    self,
-    nixpkgs,
-    ...
-  } @ inputs: let
-    inherit (self) outputs;
-
-    utilities =
-      import ./utilities.nix {inherit self nixpkgs inputs outputs;};
-  in {
-    nixosConfigurations = {
-      work = utilities.mkSystem {
-        name = "work";
-        battery = true;
-        wallpaper = "3440x1440";
-      };
-
-      desktop = utilities.mkSystem {
-        name = "desktop";
-        wallpaper = "3440x1440";
-      };
-
-      laptop = utilities.mkSystem {
-        name = "laptop";
-        wallpaper = "1920x1080";
-      };
-    };
-  };
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake {
+      inherit inputs;
+    } (inputs.import-tree.filterNot (inputs.nixpkgs.lib.hasInfix "hardware-configuration") ./modules);
 }

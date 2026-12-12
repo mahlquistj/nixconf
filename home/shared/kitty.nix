@@ -2,26 +2,6 @@
   programs.kitty = {
     enable = true;
 
-    # Ported from ./alacritty.nix
-    #
-    #   alacritty                    ->  kitty
-    #   ---------------------------------------------------------------
-    #   font.size                    ->  font_size
-    #   font.normal/bold/italic      ->  font_family/bold_font/...
-    #   cursor.style.shape           ->  cursor_shape
-    #   cursor.style.blinking = "On" ->  cursor_blink_interval +
-    #                                    cursor_stop_blinking_after = 0
-    #   window.opacity               ->  background_opacity
-    #   window.decorations = "none"  ->  hide_window_decorations
-    #   window.padding.{x,y}         ->  window_padding_width
-    #   window.dynamic_title         ->  (always on in kitty, no option)
-    #   scrolling.history            ->  scrollback_lines
-    #   scrolling.multiplier         ->  wheel_scroll_multiplier
-    #   mouse.hide_when_typing       ->  mouse_hide_wait = -1
-    #   keys: SpawnNewInstance       ->  new_os_window_with_cwd
-    #   keys: Quit                   ->  quit
-    #   keys: ToggleViMode           ->  (dropped, kitty has no vim mode)
-
     settings = {
       # Fonts
       font_size = 14.0;
