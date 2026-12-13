@@ -117,31 +117,65 @@
       set -uo pipefail
 
       cache="''${XDG_CACHE_HOME:-$HOME/.cache}/skwd-wall-v2"
+      palette="$cache/colors.json"
+      stamp="$cache/retheme-stamp"
       image=""
 
-      if out=$(skwd-helm current --json 2>/dev/null); then
-        image=$(printf '%s' "$out" | jq -r '.outputs[0].path // empty' 2>/dev/null || true)
-      fi
+      # skwd records the wallpaper it applied; ask the daemon first (per-output
+      # truth) and fall back to its cached record when the daemon is unreachable.
+      resolve_image() {
+        image=""
+        if out=$(skwd-helm current --json 2>/dev/null); then
+          image=$(printf '%s' "$out" | jq -r '.outputs[0].path // empty' 2>/dev/null || true)
+        fi
+        if [ -z "$image" ] && [ -f "$cache/last-applied.json" ]; then
+          image=$(jq -r '.any.path // empty' "$cache/last-applied.json" 2>/dev/null || true)
+        fi
+      }
 
-      if [ -z "$image" ] && [ -f "$cache/last-applied.json" ]; then
-        image=$(jq -r '.any.path // empty' "$cache/last-applied.json" 2>/dev/null || true)
-      fi
-
-      if [ -z "$image" ] || [ ! -f "$image" ]; then
-        echo "skwd-retheme: no current wallpaper, skipping"
+      if [ ! -f "$palette" ]; then
+        echo "skwd-retheme: no skwd palette file yet, skipping" >&2
         exit 0
       fi
 
-      # No mode argument: apply-colors falls back to the theme it was built with.
+      # skwd rewrites colors.json on EVERY apply, including a re-apply of the
+      # wallpaper that is already on screen, so a trigger alone does not mean the
+      # colours changed. Compare the palette contents against the last run and do
+      # nothing when they match: that is what stops a burst of picker invocations
+      # from spawning a burst of Matugen generations.
+      hash=$(cksum < "$palette" 2>/dev/null || echo "")
+      if [ -n "$hash" ] && [ "$(cat "$stamp" 2>/dev/null || true)" = "$hash" ]; then
+        exit 0
+      fi
+
+      # Generate, then settle. systemd refuses a start request that arrives while
+      # the oneshot is still running, so without this the LAST change of a rapid
+      # sequence is dropped and the palette ends up describing a wallpaper nobody
+      # is looking at. Re-check after each pass and repeat only while it moves.
       #
+      # No mode argument: apply-colors falls back to the theme it was built with.
       # matugen exits non-zero if ANY post_hook fails, and a hook can fail for
       # harmless reasons (spicetify apply before Spotify is backed up). The other
       # templates are still written, and letting the unit fail repeatedly trips its
-      # trigger limit, which puts the .path unit in a permanent failed state and
+      # start limit, which puts the .path unit in a permanent failed state and
       # silently stops all colour updates. So report the failure but succeed.
-      if ! apply-colors "$image"; then
-        echo "skwd-retheme: colour generation reported a failure (see above)" >&2
-      fi
+      for _ in 1 2 3 4 5; do
+        resolve_image
+        if [ -z "$image" ] || [ ! -f "$image" ]; then
+          echo "skwd-retheme: no current wallpaper, skipping" >&2
+          exit 0
+        fi
+        if ! apply-colors "$image"; then
+          echo "skwd-retheme: colour generation reported a failure (see above)" >&2
+        fi
+        [ -n "$hash" ] && printf '%s' "$hash" > "$stamp"
+        after=$(cksum < "$palette" 2>/dev/null || echo "")
+        if [ -z "$after" ] || [ "$after" = "$hash" ]; then
+          break
+        fi
+        hash="$after"
+        sleep 1
+      done
       exit 0
     '';
 
@@ -376,21 +410,40 @@
       systemd.user.paths.skwd-retheme = {
         Unit = {
           Description = "Watch the Skwd palette for wallpaper changes";
-          # Rapid changes (the picker, a slideshow) collapse into one retheme.
-          TriggerLimitIntervalSec = "10s";
-          TriggerLimitBurst = "20";
         };
 
+        # systemd.path(5): TriggerLimit* are [Path] options, not [Unit] ones. In
+        # [Unit] systemd logs "Unknown key 'TriggerLimitBurst' ... ignoring" and
+        # silently keeps the defaults (2s / 200 triggers). Hitting the limit puts
+        # the unit in a failed state and it stops watching the paths until it is
+        # restarted, so this is deliberately generous rather than tight: one
+        # wallpaper change is one trigger, and apply-colors never rewrites
+        # colors.json, so there is no feedback loop to protect against.
         Path = {
           PathChanged = "${cacheRoot}/skwd-wall-v2/colors.json";
           Unit = "skwd-retheme.service";
+          TriggerLimitIntervalSec = "30s";
+          TriggerLimitBurst = "60";
         };
 
         Install.WantedBy = ["graphical-session.target"];
       };
 
       systemd.user.services.skwd-retheme = {
-        Unit.Description = "Regenerate Nix-owned Matugen colours";
+        Unit = {
+          Description = "Regenerate Nix-owned Matugen colours";
+
+          # The user manager's default start rate limit is DefaultStartLimitBurst=5
+          # per 10s (see `systemctl --user show -p DefaultStartLimitBurst`), and
+          # rapid wallpaper changes trigger the path unit much faster than that:
+          # five starts in four seconds pushed the SERVICE into 'start-limit-hit',
+          # which then marked the .path unit failed with 'unit-start-limit-hit' and
+          # stopped it watching for good. The script is idempotent and self-settling
+          # now, so a generous ceiling is the right trade -- a silently dead watcher
+          # is far worse than a few extra Matugen runs.
+          StartLimitIntervalSec = "60s";
+          StartLimitBurst = "512";
+        };
 
         Service = {
           Type = "oneshot";

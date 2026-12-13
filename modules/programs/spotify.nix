@@ -12,9 +12,13 @@
     theme.matugen.templates.spicetify = {
       upstream = "spicetify.ini";
       output_path = "${config.xdg.configHome}/spicetify/Themes/Sleek/color.ini";
-      # Matugen runs hooks through `$SHELL -c`, and spicetify-nix wires its CLI
-      # into the activation rather than onto PATH, so name the binary explicitly.
-      post_hook = "${lib.getExe config.programs.spicetify.spicetifyPackage} apply -n";
+      # Deliberately no post_hook. spicetify-nix patches Spotify at *build* time,
+      # so the tree it points at is a read-only store path; a runtime
+      # `spicetify apply` can neither back it up nor write to it, and reported
+      # "You haven't backed up and Spotify cannot be backed up at this state" on
+      # every wallpaper change while also hitting the GitHub release API until it
+      # rate-limited. color.ini is still regenerated; getting it into the client
+      # means making spicetify-nix consume it at build time, still undecided.
     };
 
     programs.spicetify = {

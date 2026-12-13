@@ -25,23 +25,6 @@
         "checkwinsize"
       ];
 
-      shellAliases = {
-        # Navigation
-        ".." = "cd ..";
-        "..." = "cd ../..";
-
-        # Program aliases
-        top = "btop";
-        sudo = "/run/wrappers/bin/sudo";
-
-        # Development
-        dev = "nix develop . --command bash";
-
-        # The old alias interpolated `sysOptions.name`; the flake attribute is
-        # the host name without the "maj-" prefix (maj-desktop -> desktop).
-        nrb = "/run/wrappers/bin/sudo nixos-rebuild switch --flake ~/nixconf#$(hostname)";
-      };
-
       initExtra = lib.mkMerge [
         # Environment from home/shared/nushell.nix (loginFile/configFile).
         # `initExtra` only runs for interactive shells, which is what the old
@@ -143,6 +126,25 @@
           */
           ''
             [[ ! ''${BLE_VERSION-} ]] || ble-attach
+          '')
+
+        # Drop home-manager's STARSHIP_CONFIG. Its starship module hardcodes
+        # `sessionVariables.STARSHIP_CONFIG = cfg.configPath` and configPath is a
+        # plain `types.str`, so there is no supported way to stop it being set.
+        # The value is redundant anyway: it points at $XDG_CONFIG_HOME/starship.toml,
+        # which is starship's own built-in default location.
+        #
+        # Worse than redundant, it is stale-proof against repair: hm-session-vars.sh
+        # returns early once __HM_SESS_VARS_SOURCED is set, and that guard is
+        # inherited, so a shell spawned inside an existing session can never
+        # overwrite a value it merely inherited from its ancestors. Unsetting here
+        # makes every bash shell self-correcting regardless of its lineage.
+        (lib.mkOrder 3100
+          /*
+          bash
+          */
+          ''
+            unset STARSHIP_CONFIG
           '')
       ];
     };

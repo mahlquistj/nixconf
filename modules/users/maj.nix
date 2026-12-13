@@ -219,13 +219,29 @@
         };
       };
 
-      programs.mangohud.settings = {
-        no_display = true;
-        toggle_hud = "Shift_R+F12";
-        blacklist = lib.concatStringsSep "," [
-          "discord-phoenix"
-          "skwd-wall-v2"
-        ];
+      programs = {
+        mangohud.settings = {
+          no_display = true;
+          toggle_hud = "Shift_R+F12";
+          blacklist = lib.concatStringsSep "," [
+            "discord-phoenix"
+            "skwd-wall-v2"
+          ];
+        };
+        bash.shellAliases = {
+          # Navigation
+          ".." = "cd ..";
+          "..." = "cd ../..";
+
+          # Program aliases
+          top = "btop";
+          sudo = "/run/wrappers/bin/sudo";
+          icat = "kitten icat";
+
+          # Nix
+          dev = "nix develop . --command bash";
+          nrb = "/run/wrappers/bin/sudo nixos-rebuild switch --flake ~/nixconf#$(hostname)";
+        };
       };
 
       gtk.iconTheme = {name = "Papirus-Dark";};
