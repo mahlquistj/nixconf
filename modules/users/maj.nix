@@ -219,10 +219,14 @@
         };
       };
 
-      programs.mangohus.settings.blacklist = lib.concatStringsSep "," [
-        "discord-phoenix"
-        "skwd-wall-v2"
-      ];
+      programs.mangohus.settings = {
+        no_display = true;
+        toggle_hud = "Shift_R+F12";
+        blacklist = lib.concatStringsSep "," [
+          "discord-phoenix"
+          "skwd-wall-v2"
+        ];
+      };
 
       gtk.iconTheme = {name = "Papirus-Dark";};
 
