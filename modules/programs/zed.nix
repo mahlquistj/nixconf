@@ -29,11 +29,21 @@
             .${config.theme.colorScheme}
           );
 
-          # MATUGEN MISSING - Catppuccin theme name kept from the old config;
-          # this has to become a Matugen-derived Zed theme.
-          dark = lib.mkDefault "Catppuccin Mocha";
+          # Both names are declared by the generated theme pack: the upstream
+          # template emits a pack called "Matugen" containing "Matugen Dark"
+          # and "Matugen Light".
+          dark = lib.mkDefault "Matugen Dark";
+          light = lib.mkDefault "Matugen Light";
         };
       };
+    };
+
+    # Zed loads user themes from ~/.config/zed/themes. matugen creates the
+    # parent directory on demand, and Zed rescans that directory when the window
+    # regains focus, so the palette follows the wallpaper without a restart.
+    theme.matugen.templates.zed = {
+      upstream = "zed-colors.json";
+      output_path = "${config.xdg.configHome}/zed/themes/matugen.json";
     };
   };
 }

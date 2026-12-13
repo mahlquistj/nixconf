@@ -10,9 +10,12 @@
       enable = true;
 
       settings = {
-        # `programs.btop.theme` only accepts colours shipped by btop itself, so
-        # the Matugen-generated theme is selected through `settings` instead.
-        theme = themeName;
+        # btop's config key is `color_theme`, NOT `theme` -- the binary has no
+        # bare `theme` option at all, so a `theme = ...` setting is parsed and
+        # silently ignored, leaving the TUI on "Default" even though a generated
+        # theme file sits in themes/. (`programs.btop.theme` is home-manager's own
+        # option and only accepts colours shipped with btop, hence `settings`.)
+        color_theme = themeName;
 
         theme_background = false;
         rounded_corners = true;

@@ -87,7 +87,17 @@
       {
         input_path =
           if template.source != null
-          then toString template.source
+          then
+            # copyPathToStore, not `toString`: a path literal inside a flake
+            # resolves to a location *inside the flake's own source snapshot*
+            # (/nix/store/<hash>-source/modules/templates/...). For a dirty tree
+            # that snapshot is hashed lazily and is only placed in the store if
+            # some derivation actually copies from it. Nothing does here -- the
+            # path is baked into config.toml as a plain string -- so at runtime
+            # matugen finds the input missing, skips the template and then ABORTS
+            # the whole run, which takes every other app's colours down with it.
+            # A derivation output is a real build input, so it is always present.
+            "${pkgs.copyPathToStore template.source}"
           else "${inputs.matugen-themes}/templates/${template.upstream}";
 
         inherit (template) output_path;
