@@ -334,6 +334,19 @@
         settings = lib.recursiveUpdate settings cfg.settings;
       };
 
+      # Greetd starts the greeter with a bare environment, and `env` entries from
+      # `services.greetd.settings` are the only way to add to it:
+      # `environment.sessionVariables` reaches login shells, not greetd's child.
+      # The greeter discovers sessions by scanning $XDG_DATA_DIRS for
+      # `share/wayland-sessions`, and nixpkgs puts the assembled `desktops`
+      # directory there rather than in the system profile, so without this the
+      # session list is empty and `[session] default = "niri"` cannot resolve.
+      # (Same reasoning as nixpkgs' phrog greeter, which exports it in its
+      # session command.)
+      services.greetd.settings.default_session.env = [
+        "XDG_DATA_DIRS=${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share"
+      ];
+
       # The greeter is a wlroots client: it needs EGL. Most hosts get this from a
       # GPU module already, hence mkDefault.
       hardware.graphics.enable = lib.mkDefault true;

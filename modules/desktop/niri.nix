@@ -67,28 +67,26 @@
 
             gestures.hot-corners.off = {};
 
-            # Repeated names
-            _children = [
-              {
-                window-rule = [
-                  {
-                    opacity = lib.mkDefault config.theme.opacity.default;
-                    geometry-corner-radius = {
-                      top-left = 10.0;
-                      top-right = 10.0;
-                      bottom-left = 10.0;
-                      bottom-right = 10.0;
-                    };
-                    clip-to-geometry = true;
-                    draw-border-with-background = false;
-                    background-effect = {
-                      blur = true;
-                      xray = false;
-                    };
-                  }
-                ];
-              }
-            ];
+            # A single window-rule needs no _children: home-manager renders an
+            # attrset as a node with children, whereas a *list of attrsets*
+            # becomes anonymous `-` nodes, which niri's parser rejects.
+            # geometry-corner-radius takes positional args (top-left, top-right,
+            # bottom-right, bottom-left), not a block.
+            window-rule = {
+              opacity = lib.mkDefault config.theme.opacity.default;
+              geometry-corner-radius = [
+                10.0
+                10.0
+                10.0
+                10.0
+              ];
+              clip-to-geometry = true;
+              draw-border-with-background = false;
+              background-effect = {
+                blur = true;
+                xray = false;
+              };
+            };
 
             binds = {
               #------- Actions -------#

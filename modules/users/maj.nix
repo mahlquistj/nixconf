@@ -222,7 +222,8 @@
 
       # Niri additional settings
       wayland.windowManager.niri.settings = {
-        keyboard.xkb = {
+        # niri's schema is `input { keyboard { xkb { .. } } }`
+        input.keyboard.xkb = {
           layout = "us";
           options = "compose:ralt";
         };

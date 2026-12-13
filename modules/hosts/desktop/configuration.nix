@@ -69,6 +69,24 @@ in {
         wl-clipboard
       ];
 
+      time.timeZone = "Europe/Copenhagen";
+
+      i18n.defaultLocale = "en_US.UTF-8";
+
+      i18n.extraLocaleSettings = {
+        LC_ADDRESS = "en_US.UTF-8";
+        LC_IDENTIFICATION = "en_US.UTF-8";
+        LC_MEASUREMENT = "en_US.UTF-8";
+        LC_MONETARY = "en_US.UTF-8";
+        LC_NAME = "en_US.UTF-8";
+        LC_NUMERIC = "en_US.UTF-8";
+        LC_PAPER = "en_US.UTF-8";
+        LC_TELEPHONE = "en_US.UTF-8";
+        LC_TIME = "en_US.UTF-8";
+      };
+
+      console.keyMap = "us";
+
       # The greeter composites its own outputs, so it needs this host's layout
       # spelled out again — the niri arrangement lives on the home side
       # (`homeModules.desktop`) and cannot be read from here. Positions match the
@@ -86,7 +104,7 @@ in {
       # Layer this host's session modules onto the shared user profile.
       home-manager.users.maj.imports = profileModules;
 
-      networking.hostName = "maj-desktop";
+      networking.hostName = "desktop";
       location.provider = "geoclue2";
 
       # Pinned to when this host was first installed; the home-manager profile
@@ -96,10 +114,13 @@ in {
 
       # Enable rnnoise suppression on the microphone. (OpenTabletDriver is a
       # gaming capability and lives in `nixosModules.gaming` instead.)
-      hardware.scarlett2i2.rnnoise = {
-        enable = true;
-        device = "alsa_input.usb-Focusrite_Scarlett_2i2_4th_Gen_S2X3CBU512BB15-00.HiFi__Mic2__source";
-      };
+      #
+      # This may not be needed anymore due to Krisp being available in Discord Phoenix
+      #
+      # hardware.scarlett2i2.rnnoise = {
+      #   enable = true;
+      #   device = "alsa_input.usb-Focusrite_Scarlett_2i2_4th_Gen_S2X3CBU512BB15-00.HiFi__Mic2__source";
+      # };
 
       boot.kernelPackages = pkgs.linuxPackages_latest;
     };
@@ -121,32 +142,35 @@ in {
       # ~/.config/niri/config.kdl, and nixpkgs' `programs.niri` has no `settings`
       # option (that one comes from the niri flake's nixosModules, which is not
       # an input of this flake).
-      wayland.windowManager.niri.settings.outputs = {
-        "DP-3" = {
-          mode = {
-            width = 3440;
-            height = 1440;
-            refresh = 144.001;
+      #
+      # niri wants repeated `output "NAME" { .. }` nodes, so this goes through
+      # home-manager's _children/_args/_props escape hatches: _args gives the
+      # monitor name, _props gives position x=/y=.
+      wayland.windowManager.niri.settings._children = [
+        {
+          output = {
+            _args = ["DP-3"];
+            scale = 1;
+            position._props = {
+              x = 0;
+              y = 0;
+            };
+            # niri's `mode` takes a single "WIDTHxHEIGHT@REFRESH" argument
+            mode = "3440x1440@144.001";
           };
-          scale = 1;
-          position = {
-            x = 0;
-            y = 0;
+        }
+        {
+          output = {
+            _args = ["DP-4"];
+            scale = 1;
+            position._props = {
+              x = 440;
+              y = 1440;
+            };
+            mode = "2560x720@60.266";
           };
-        };
-        "DP-4" = {
-          mode = {
-            width = 2560;
-            height = 720;
-            refresh = 60.266;
-          };
-          scale = 1;
-          position = {
-            x = 440;
-            y = 1440;
-          };
-        };
-      };
+        }
+      ];
     };
 
     # Maj's session on THIS host: standalone home-manager build, kept here because it
