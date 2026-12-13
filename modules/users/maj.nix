@@ -206,15 +206,59 @@
           enable = true;
           drawing.enable = true;
 
-          # Curated shaders, with the timings from the old random-wallpaper script.
-          # Use null for a shader to keep skwd's own authored timing instead.
+          # Full skwd shader catalogue except the fade/wipe family (too plain to
+          # be worth a random pick) and the `random` meta value. Timings are
+          # chosen per character: sharp glitches stay short, simulations (sand)
+          # and hand/ink reveals get room to finish. Use null for a shader to
+          # keep skwd's own authored timing instead.
+          #
+          # NOTE: skwd validates transition.shader not at all, so a wrong id
+          # silently degrades to a plain cut. `pixel` is a best-effort read of an
+          # ambiguous string boundary in the binary; drop it if it ever cuts.
           transitions = {
-            fade = 800;
-            "photo-cutout" = 1800;
-            "slat-turn" = 1200;
+            # Crop / geometry
+            "circle-crop" = 1200;
             "crop-relay" = 1500;
-            "sunlit-arcade" = 2000;
+            "crosswarp" = 1800;
+            "puzzle-right" = 1600;
+            "slat-turn" = 1200;
+
+            # Paper / ink
+            "ink-splash" = 2000;
+            "inkwell-drop" = 2200;
             "paper-heart" = 2500;
+            "photo-cutout" = 1800;
+            "polka-dots-curtain" = 1800;
+
+            # Sand simulations — slow enough to actually watch
+            "sand-bloom" = 4000;
+            "sand-donut" = 4000;
+            "sand-galaxy" = 4200;
+            "sand-globe" = 4000;
+            "sand-helix" = 3800;
+            "sand-maelstrom" = 4500;
+            "sand-mobius" = 4000;
+            "sand-tornado" = 3600;
+
+            # Glitch / abstract
+            "chromatic-bloom" = 1600;
+            "colour-distance" = 1400;
+            "crosshatch" = 1500;
+            "directional" = 1100;
+            "directional-scaled" = 1200;
+            "glitch" = 900;
+            "glitch-displace" = 1000;
+            "heat-melt" = 2200;
+            "morph" = 2200;
+            "mosaic-tumble" = 1800;
+            "parametric-glitch" = 1200;
+            "perlin" = 1600;
+            "pixel" = 900;
+            "plasma-flow" = 2400;
+            "smoke" = 2600;
+            "squares" = 1300;
+            "sunlit-arcade" = 2000;
+            "voronoi-shatter" = 1900;
           };
         };
       };
