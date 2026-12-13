@@ -1,0 +1,29 @@
+# Matugen template: the login greeter's palette.
+#
+# Emitted as a *fragment*: `login-greeter-sync` writes the `[appearance]` header
+# (scheme/theme_mode/wallpaper, which depend on runtime values Matugen cannot see)
+# and appends this block, then stages the result for the greeter helper.
+#
+# The key list is not a guess — `noctalia-greeter` validates that a synced palette
+# is complete, and `requiredPaletteKeys()` in `src/greeter/appearance_sync.h:47`
+# enumerates exactly these sixteen names. Every one except `hover`/`on_hover` is a
+# Material 3 role that Matugen emits; the greeter's hover accent has no M3
+# counterpart, so it reuses the tertiary pair (a hand-picked hover would need a
+# `theme.login-greeter` option, which is a theming-surface change — left alone).
+[appearance.palette]
+primary = "{{colors.primary.default.hex}}"
+on_primary = "{{colors.on_primary.default.hex}}"
+secondary = "{{colors.secondary.default.hex}}"
+on_secondary = "{{colors.on_secondary.default.hex}}"
+tertiary = "{{colors.tertiary.default.hex}}"
+on_tertiary = "{{colors.on_tertiary.default.hex}}"
+error = "{{colors.error.default.hex}}"
+on_error = "{{colors.on_error.default.hex}}"
+surface = "{{colors.surface.default.hex}}"
+on_surface = "{{colors.on_surface.default.hex}}"
+surface_variant = "{{colors.surface_variant.default.hex}}"
+on_surface_variant = "{{colors.on_surface_variant.default.hex}}"
+outline = "{{colors.outline.default.hex}}"
+shadow = "{{colors.shadow.default.hex}}"
+hover = "{{colors.tertiary.default.hex}}"
+on_hover = "{{colors.on_tertiary.default.hex}}"

@@ -21,7 +21,6 @@
         presence.neocord.enable = true;
 
         ui = {
-          breadcrumbs.enable = true;
           noice = {
             enable = true;
             setupOpts.presets.lsp_doc_border = true;
@@ -53,7 +52,9 @@
 
         statusline.lualine = {
           enable = true;
-          refresh.statusline = 100;
+          # breadcrumbs moved under lualine in current nvf
+          integrations.breadcrumbs.nvim-navic.enable = true;
+          setupOpts.options.refresh.statusline = 100;
         };
 
         autocomplete.blink-cmp = {

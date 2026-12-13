@@ -1,9 +1,14 @@
 {
   flake.homeModules.swaync = {
+    pkgs,
     config,
     lib,
     ...
   }: {
+    home.packages = with pkgs; [
+      gnome.gvfs # fix for swaync mpris widget
+    ];
+
     services.swaync = {
       enable = true;
       settings = {

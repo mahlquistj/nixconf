@@ -1,10 +1,17 @@
 {
-  flake.homeModules.ollama = {
+  self,
+  inputs,
+  ...
+}: {
+  flake.nixosModules.ollama = {
     config,
     lib,
     pkgs,
     ...
   }: {
+    # Runs as the system-wide `ollama` service (the home module set has no
+    # `services.ollama` option), so models live under the service's models dir
+    # and the daemon is available to every user.
     services.ollama = {
       enable = true;
       port = 11434;

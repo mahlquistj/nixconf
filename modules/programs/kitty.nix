@@ -50,5 +50,12 @@
         include colors.conf
       '';
     };
+
+    # Producer for the `include colors.conf` above: matugen-themes ships the
+    # template, so only the registration lives here.
+    theme.matugen.templates.kitty = {
+      upstream = "kitty-colors.conf";
+      output_path = "${config.xdg.configHome}/kitty/colors.conf";
+    };
   };
 }

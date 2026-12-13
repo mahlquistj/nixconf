@@ -5,6 +5,21 @@
     lib,
     ...
   }: let
+    # The addons below are not all free (`dashlane`, and
+    # `youtube-recommended-videos`' unhook EULA), and rycee's set is generated
+    # against its own nixpkgs instance with an empty config — so
+    # `inputs.firefox-addons.packages` refuses to evaluate them. Overlaying
+    # `firefox-addons` onto the shared package set is not available here anyway
+    # (`home-manager.useGlobalPkgs = true` forbids `nixpkgs.*` in home modules),
+    # so build a throwaway set with the licence switched on. Verified: this yields
+    # the exact same `stdenv` and addon derivations as the global set, so nothing
+    # is rebuilt — the only cost is lazily evaluating a few attributes.
+    addonPkgs = import inputs.nixpkgs {
+      system = pkgs.stdenv.hostPlatform.system;
+      config = { allowUnfree = true; };
+      overlays = [inputs.firefox-addons.overlays.default];
+    };
+
     # Builder mirroring rycee's `buildFirefoxXpiAddon` from
     # https://gitlab.com/rycee/nur-expressions/-/tree/master/pkgs/firefox-addons,
     # for addons that set doesn't carry yet. Home-manager requires `addonId` in
@@ -62,15 +77,13 @@
 
       profiles.default = {
         extensions = {
-          packages =
-            (with pkgs.firefox-addons; [
-              ublock-origin
-              dashlane
-              youtube-recommended-videos
-            ])
-            ++ lib.optionals
-            (config.programs.vicinae.enable or false)
-            vicinae-addon;
+          packages = [
+            addonPkgs.firefox-addons.ublock-origin
+            addonPkgs.firefox-addons.dashlane
+            addonPkgs.firefox-addons.youtube-recommended-videos
+          ] ++ lib.optionals (config.programs.vicinae.enable or false) [
+            vicinae-addon
+          ];
         };
 
         settings = {

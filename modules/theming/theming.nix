@@ -6,6 +6,7 @@
       appearance
       matugen
       skwd-wall
+      login-greeter
       gtk
       qt
     ];

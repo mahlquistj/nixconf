@@ -4,26 +4,28 @@
   ...
 }: {
   flake = {
-    homeConfigurations.maj = inputs.home-manager.lib.homeManagerConfiguration {
-      pkgs = import inputs.nixpkgs {system = "x86_64-linux";};
-      modules = [
-        self.homeModules.maj
-        {
-          home.username = "maj";
-          home.homeDirectory = "/home/maj";
-        }
+    nixosModules.maj = {
+      config,
+      pkgs,
+      ...
+    }: {
+      imports = with self.nixosModules; [
+        ollama
       ];
-    };
 
-    nixosModules.maj = {pkgs, ...}: {
       users.users.maj = {
         isNormalUser = true;
-        extraGroups = ["networkmanager" "wheel"];
+        extraGroups = ["networkmanager" "wheel" "audio" "gamemode"];
       };
 
       nixpkgs.config.joypixels.acceptLicense = true;
 
-      home-manager.users.maj = self.homeModules.maj;
+      # home.stateVersion belongs to whoever instantiates the profile. hmModule is
+      # a submodule, so the module and the sub-option go in one attrset.
+      home-manager.users.maj = {
+        imports = [self.homeModules.maj];
+        home.stateVersion = config.system.stateVersion;
+      };
     };
 
     homeModules.maj = {pkgs, ...}: {
@@ -46,7 +48,6 @@
 
         # AI
         pi
-        ollama
 
         # Launcher
         vicinae
@@ -56,14 +57,14 @@
         git
         btop
         nodejs
+        direnv
+        comma
+        octotype
         neovim
         spotify
         zed
-        obisidian
-
-        # Games
-        star-citizen
-        gaming
+        obsidian
+        nemo
       ];
 
       home = {
@@ -73,10 +74,44 @@
           ethtool
           dig
           wayscriber
-          udiskie
+          cava
+          fastfetch
+          bitwig-studio
+          reaper
+          whois
+          openssl
+          nettools
+          unzip
+          vhs
+          vlc
+          ripgrep
+          obs-studio
+
+          # udiskie spawns with --notify by default and shells out to
+          # notify-send, so libnotify has to be present for USB-mount toasts.
+          libnotify
           bat
           fd
+
+          catppuccin-papirus-folders
+
+          gcc
         ];
+
+        sessionVariables = {
+          PROTON_LOG_DIR = "/home/maj/";
+          MOZ_ENABLE_WAYLAND = "1";
+          GTK_CSD = "0";
+          GTK_USE_PORTAL = "1";
+          EDITOR = "nvim";
+          VISUAL = "nvim";
+          SUDO_EDITOR = "nvim";
+
+          # Hint electron apps to use wayland
+          NIXOS_OZONE_WL = "1";
+          ELECTRON_OZONE_PLATFORM_HINT = "auto";
+          GDK_SCALE = 1;
+        };
 
         file = {
           # Cursors
@@ -93,10 +128,6 @@
           ".face.icon" = {
             source = ../../media/.face.icon;
           };
-          # Random wallpaper script
-          ".scripts/random-wallpaper.sh" = {
-            source = ./maj/scripts/random-wallpaper.sh;
-          };
         };
 
         pointerCursor = {
@@ -107,12 +138,6 @@
           package = pkgs.phinger-cursors;
           size = 24;
         };
-      };
-
-      services = {
-      };
-
-      programs = {
       };
 
       theme = {
@@ -162,16 +187,36 @@
         colorScheme = "dark";
 
         matugen.enable = true;
+
+        skwd-wall = {
+          enable = true;
+
+          # Curated shaders, with the timings from the old random-wallpaper script.
+          # Use null for a shader to keep skwd's own authored timing instead.
+          transitions = {
+            fade = 800;
+            "photo-cutout" = 1800;
+            "slat-turn" = 1200;
+            "crop-relay" = 1500;
+            "sunlit-arcade" = 2000;
+            "paper-heart" = 2500;
+          };
+        };
       };
 
       gtk.iconTheme = {name = "Papirus-Dark";};
 
-      # The standalone homeConfigurations.maj builds its own package set, so
-      # the license/unfree settings that nixosModules.maj gets from the system
-      # have to be repeated here (JoyPixels is the one that trips first).
-      nixpkgs.config = {
-        allowUnfree = true;
-        joypixels.acceptLicense = true;
+      xdg.mimeApps = {
+        enable = true;
+        defaultApplications = {
+          "inode/directory" = ["nemo.desktop"];
+          "application/x-gnome-saved-search" = ["nemo.desktop"];
+          "text/html" = ["zen-beta.desktop"];
+          "x-scheme-handler/http" = ["zen-beta.desktop"];
+          "x-scheme-handler/https" = ["zen-beta.desktop"];
+          "x-scheme-handler/about" = ["zen-beta.desktop"];
+          "x-scheme-handler/unknown" = ["zen-beta.desktop"];
+        };
       };
 
       # Niri additional settings
@@ -186,7 +231,7 @@
           {spawn-at-startup = ["udiskie"];}
           {spawn-at-startup = ["solaar" "-w" "hide"];}
           {spawn-at-startup = ["wayscriber" "-d"];}
-          {spawn-at-startup = ["skwd-helm" "random"];}
+          {spawn-at-startup = ["skwd-random-wallpaper"];}
           # Add bar later on
         ];
 
@@ -196,14 +241,12 @@
           "Mod+N".spawn = ["swaync-client" "-t"];
           "Mod+D".spawn = ["wayscriber" "--daemon-toggle"];
           "Mod+Escape".spawn = ["swaylock" "-f"];
-          "Mod+Shift+P".spawn = ["skwd-wall-v2"];
-          "Mod+P".spawn = ["~/.scripts/random-wallpaper.sh"];
+          "Mod+Shift+W".spawn = ["skwd-wall-v2"];
+          "Mod+W".spawn = ["skwd-random-wallpaper"];
         };
       };
 
       xdg.enable = true;
-
-      home.stateVersion = "24.11";
     };
   };
 }

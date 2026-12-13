@@ -20,6 +20,12 @@
       gamemode.enable = true;
     };
 
+    # Session-side game list is `homeModules.games`. Kept here rather than in the
+    # host file so a non-gaming host cannot forget it, and because it was briefly
+    # written as `hardware.hardware.opentabletdriver` inside the host's
+    # `hardware = {}` block, which is not an option and broke the toplevel eval.
+    hardware.opentabletdriver.enable = true;
+
     hardware.steam-hardware.enable = true;
 
     services.udev = {
@@ -44,6 +50,7 @@
       lutris
       heroic
       protonup-qt
+      gamescope
     ];
   };
 }
