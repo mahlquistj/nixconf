@@ -13,55 +13,52 @@
       then ""
       else config.home.username;
 
-    toml = pkgs.formats.toml {};
-
-    dynamicColors = config.theme.matugen.enable;
-
-    palettePath = "${config.xdg.configHome}/starship/palette.toml";
-
-    generatedConfig = "${config.xdg.configHome}/starship/generated.toml";
-
-    mergeConfig = pkgs.writeShellScript "starship-merge-config" ''
-      set -euo pipefail
-
-      mkdir -p "${config.xdg.configHome}/starship"
-
-      tmp=$(mktemp "${generatedConfig}.XXXXXX")
-
-      cat "${config.xdg.configHome}/starship.toml" > "$tmp"
-
-      if [ -f "${palettePath}" ]; then
-        printf '\n' >> "$tmp"
-        cat "${palettePath}" >> "$tmp"
-      fi
-
-      mv "$tmp" "${generatedConfig}"
-    '';
   in {
-    theme.matugen.templates.starship = {
-      source = ../templates/starship.toml;
-      output_path = palettePath;
-      post_hook = "${mergeConfig}";
-    };
-
-    home.sessionVariables = lib.mkIf dynamicColors {
-      # The home-manager starship module also sets STARSHIP_CONFIG (to
-      # cfg.configPath), so this has to win over it.
-      STARSHIP_CONFIG = lib.mkForce generatedConfig;
-    };
-
-    home.activation.starshipConfig = lib.mkIf dynamicColors (
-      lib.hm.dag.entryAfter ["linkGeneration"] ''
-        run ${mergeConfig}
-      ''
-    );
-
     programs.starship = {
       enable = true;
       package = pkgs.starship;
 
       settings = {
         palette = "dynamic";
+
+        # These are 256-colour palette INDICES, not hex values. starship emits
+        # SGR 38;5;n / 48;5;n for them, so kitty resolves the colour at draw time:
+        # rewriting ~/.config/kitty/colors.conf recolours the whole scrollback,
+        # including prompts that are already on screen. That removes the need for a
+        # generated config file entirely - the numbers below never change, only the
+        # colours behind them. The upstream kitty template reserves slots 232-255
+        # for this ("Starship Prompt Bubbles").
+        #
+        # Where the old Matugen template had no matching role, the nearest neutral
+        # slot is used and marked. success/warning stay literal hex because the
+        # hardcoded them here before too, so they never tracked the scheme.
+        palettes.dynamic = {
+          segment_bg = "8"; # surface_variant (surface_container_high has no slot)
+          icon_bg = "0"; # surface (surface_container_low)
+          text = "7"; # on_surface
+          muted = "15"; # on_surface_variant (outline has no slot, reads lighter)
+
+          primary = "254";
+          on_primary = "233";
+
+          secondary = "252";
+          on_secondary = "235";
+
+          tertiary = "250";
+          on_tertiary = "237";
+
+          error = "248";
+          on_error = "239";
+
+          info = "254"; # primary
+          accent_fg = "233"; # on_primary, as the template resolved it
+
+          success = "#A5D6A7";
+          on_success = "#28452D";
+
+          warning = "#FFCC80";
+          on_warning = "#59401B";
+        };
         line_break.disabled = false;
         add_newline = true;
         fill.symbol = " ";

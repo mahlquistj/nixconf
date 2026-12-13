@@ -396,10 +396,13 @@
           Type = "oneshot";
 
           # The unit's PATH is inherited by every matugen post_hook, and those
-          # scripts are plain bash: starship-merge-config needs mkdir/cat/mv and
-          # login-greeter-sync needs rm/cp/timeout plus pkexec from the setuid
-          # wrappers. Without coreutils they die with exit 127 ("mkdir: command
-          # not found") while matugen itself still prints a normal palette run.
+          # scripts are plain bash: login-greeter-sync needs rm/cp/mkdir/timeout
+          # plus pkexec from the setuid wrappers. Without coreutils they die with
+          # exit 127 ("rm: command not found") while matugen itself still prints a
+          # normal palette run, so the failure is easy to miss.
+          #
+          # starship no longer needs a hook here: its palette is terminal colour
+          # indices baked into settings, so kitty resolves it at draw time.
           Environment = "PATH=${
             lib.makeBinPath [
               pkgs.jq
