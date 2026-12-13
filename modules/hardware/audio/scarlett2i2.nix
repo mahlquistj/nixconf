@@ -21,14 +21,14 @@
       };
     };
 
-    # Add pkgs regardless of config
-    environment.systemPackages = with pkgs; [
-      alsa-scarlett-gui # Focusrite Scarlett GUI
-      scarlett2 # Focusrite Scarlett firmware management
-    ];
+    config = {
+      # Installed regardless of the rnnoise setting.
+      environment.systemPackages = with pkgs; [
+        alsa-scarlett-gui # Focusrite Scarlett GUI
+        scarlett2 # Focusrite Scarlett firmware management
+      ];
 
-    config = lib.mkIf cfg.enable {
-      services.pipewire = {
+      services.pipewire = lib.mkIf cfg.enable {
         extraLadspaPackages = [
           pkgs.rnnoise-plugin
         ];

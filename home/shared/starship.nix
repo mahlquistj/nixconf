@@ -11,12 +11,13 @@ in {
     package = pkgs.starship;
 
     settings = {
+      palette = "dynamic";
       line_break.disabled = false;
       add_newline = true;
       fill.symbol = " ";
 
       format = multiline ''
-        [╭](fg:surface0)
+        [╭](fg:segment_bg)
         $nix_shell
         $username
         $directory
@@ -31,29 +32,29 @@ in {
         $cmd_duration
         $time
         $line_break
-        [╰](fg:surface0)
+        [╰](fg:segment_bg)
         $character
       '';
 
       nix_shell = {
         format = multiline ''
-          [](fg:mantle)
-          [$symbol](bg:mantle fg:sapphire)
-          [](fg:mantle)
-          [─](fg:surface0)
+          [](fg:icon_bg)
+          [$symbol](bg:icon_bg fg:primary)
+          [](fg:icon_bg)
+          [─](fg:segment_bg)
         '';
         symbol = "";
       };
 
       username = {
         format = multiline ''
-          [](fg:peach)
-          [$user](bg:peach fg:crust)
-          [](fg:peach)
+          [](fg:tertiary)
+          [$user](bg:tertiary fg:accent_fg)
+          [](fg:tertiary)
         '';
         show_always = true;
-        style_user = "bg:peach fg:crust";
-        style_root = "bg:red fg:crust";
+        style_user = "bg:tertiary fg:accent_fg";
+        style_root = "bg:error fg:accent_fg";
         aliases = {
           ${sysOptions.user} = "";
           root = "";
@@ -65,136 +66,136 @@ in {
         read_only = " ";
         home_symbol = "";
 
-        style = "bg:surface0";
-        read_only_style = "bg:surface0 fg:red";
+        style = "bg:segment_bg";
+        read_only_style = "bg:segment_bg fg:error";
         before_repo_root_style = "none";
         repo_root_style = "none";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:mauve)
-          [](bg:mauve fg:crust)
-          [](fg:mauve bg:surface0)
+          [─](fg:segment_bg)
+          [](fg:secondary)
+          [](bg:secondary fg:accent_fg)
+          [](fg:secondary bg:segment_bg)
           [ $path]($style)
           [$read_only]($read_only_style)
-          [](fg:surface0)
+          [](fg:segment_bg)
         '';
         repo_root_format = multiline ''
-          [─](fg:surface0)
-          [](fg:mauve)
-          [](bg:mauve fg:crust)
-          [](fg:mauve bg:surface0)
+          [─](fg:segment_bg)
+          [](fg:secondary)
+          [](bg:secondary fg:accent_fg)
+          [](fg:secondary bg:segment_bg)
           [ $repo_root$path]($style)
           [$read_only]($read_only_style)
-          [](fg:surface0)
+          [](fg:segment_bg)
         '';
       };
 
       git_branch = {
         symbol = "";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:green)
-          [$symbol $branch(:$remote_branch)](fg:crust bg:green)
-          [](fg:green bg:surface0)
+          [─](fg:segment_bg)
+          [](fg:success)
+          [$symbol $branch(:$remote_branch)](fg:accent_fg bg:success)
+          [](fg:success bg:segment_bg)
         '';
       };
 
       git_status = {
-        conflicted = " [](fg:red bg:surface0)";
-        ahead = " [](fg:teal bg:surface0)";
-        behind = " [](fg:peach bg:surface0)";
-        diverged = " [](fg:yellow bg:surface0)";
-        up_to_date = "[ ](bold fg:green bg:surface0)";
-        untracked = " [](fg:overlay2 bg:surface0)";
-        stashed = " [](fg:mauve bg:surface0)";
-        modified = " [](fg:yellow bg:surface0)";
-        staged = "[ +$count](fg:green bg:surface0)";
-        renamed = " [](fg:blue bg:surface0)";
-        deleted = " [](fg:red bg:surface0)";
+        conflicted = " [](fg:error bg:segment_bg)";
+        ahead = " [](fg:info bg:segment_bg)";
+        behind = " [](fg:tertiary bg:segment_bg)";
+        diverged = " [](fg:warning bg:segment_bg)";
+        up_to_date = "[ ](bold fg:success bg:segment_bg)";
+        untracked = " [](fg:muted bg:segment_bg)";
+        stashed = " [](fg:secondary bg:segment_bg)";
+        modified = " [](fg:warning bg:segment_bg)";
+        staged = "[ +$count](fg:success bg:segment_bg)";
+        renamed = " [](fg:primary bg:segment_bg)";
+        deleted = " [](fg:error bg:segment_bg)";
 
         format = multiline ''
-          [$conflicted$stashed$deleted$renamed$modified$typechanged$untracked$staged$ahead_behind](bg:surface0)
-          [](fg:surface0)
+          [$conflicted$stashed$deleted$renamed$modified$typechanged$untracked$staged$ahead_behind](bg:segment_bg)
+          [](fg:segment_bg)
         '';
       };
 
       rust = {
         symbol = "";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:mantle)
-          [$symbol](bg:mantle fg:peach)
-          [](fg:mantle bg:surface0)
-          [ $version](bg:surface0)
-          [](fg:surface0)
+          [─](fg:segment_bg)
+          [](fg:icon_bg)
+          [$symbol](bg:icon_bg fg:tertiary)
+          [](fg:icon_bg bg:segment_bg)
+          [ $version](bg:segment_bg)
+          [](fg:segment_bg)
         '';
       };
 
       perl = {
         symbol = "";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:mantle)
-          [$symbol](bg:mantle fg:teal)
-          [](fg:mantle bg:surface0)
-          [ $version](bg:surface0)
-          [](fg:surface0)
+          [─](fg:segment_bg)
+          [](fg:icon_bg)
+          [$symbol](bg:icon_bg fg:info)
+          [](fg:icon_bg bg:segment_bg)
+          [ $version](bg:segment_bg)
+          [](fg:segment_bg)
         '';
       };
 
       php = {
         symbol = "";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:mantle)
-          [$symbol](bg:mantle fg:lavender)
-          [](fg:mantle bg:surface0)
-          [ $version](bg:surface0)
-          [](fg:surface0)
+          [─](fg:segment_bg)
+          [](fg:icon_bg)
+          [$symbol](bg:icon_bg fg:secondary)
+          [](fg:icon_bg bg:segment_bg)
+          [ $version](bg:segment_bg)
+          [](fg:segment_bg)
         '';
       };
 
       python = {
         symbol = "";
         format = multiline ''
-          [─](fg:surface0)
-          [](fg:mantle)
-          [$symbol](bg:mantle fg:blue)
-          [](fg:mantle bg:surface0)
-          [ $pyenv_prefix$version(\($virtualenv\))](bg:surface0)
-          [](fg:surface0)
+          [─](fg:segment_bg)
+          [](fg:icon_bg)
+          [$symbol](bg:icon_bg fg:primary)
+          [](fg:icon_bg bg:segment_bg)
+          [ $pyenv_prefix$version(\($virtualenv\))](bg:segment_bg)
+          [](fg:segment_bg)
         '';
         pyenv_prefix = "pyenv-";
       };
 
       cmd_duration = {
         format = multiline ''
-          [](fg:yellow)
-          [󱐋](bold fg:crust bg:yellow)
-          [](fg:yellow bg:surface0)
-          [ $duration](bg:surface0)
-          [─](fg:surface0)
+          [](fg:warning)
+          [󱐋](bold fg:accent_fg bg:warning)
+          [](fg:warning bg:segment_bg)
+          [ $duration](bg:segment_bg)
+          [─](fg:segment_bg)
         '';
       };
 
       time = {
         disabled = false;
         format = multiline ''
-          [](fg:blue)
-          [](fg:crust bg:blue)
-          [](fg:blue bg:surface0)
-          [ $time](bg:surface0)
-          [ ](fg:surface0)
+          [](fg:primary)
+          [](fg:accent_fg bg:primary)
+          [](fg:primary bg:segment_bg)
+          [ $time](bg:segment_bg)
+          [ ](fg:segment_bg)
         '';
       };
 
       character = {
-        success_symbol = "[❯](bold fg:green)";
-        error_symbol = "[](bold fg:red)";
-        vimcmd_symbol = "[❮](bold fg:green)";
-        vimcmd_replace_one_symbol = "[❮](bold fg:yellow)";
-        vimcmd_replace_symbol = "[❮](bold fg:yellow)";
-        vimcmd_visual_symbol = "[❮](bold fg:mauve)";
+        success_symbol = "[❯](bold fg:success)";
+        error_symbol = "[](bold fg:error)";
+        vimcmd_symbol = "[❮](bold fg:success)";
+        vimcmd_replace_one_symbol = "[❮](bold fg:warning)";
+        vimcmd_replace_symbol = "[❮](bold fg:warning)";
+        vimcmd_visual_symbol = "[❮](bold fg:secondary)";
       };
     };
   };

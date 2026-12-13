@@ -12,9 +12,14 @@
       enable = true;
 
       settings = {
-        # Fonts
-        font.size = lib.mkDefault config.theme.fontSizes.terminal;
-        font.name = lib.mkDefault config.theme.fonts.terminal.name;
+        # Fonts. `settings` is a plain attrset (attrsOf (oneOf [str int float
+        # bool])), so these cannot be lib.mkDefault; override them through
+        # theme.fonts / theme.fontSizes instead.
+        font_size = config.theme.fontSizes.terminal;
+        font_family = ''family="${config.theme.fonts.terminal.name}" style="Regular"'';
+        bold_font = ''family="${config.theme.fonts.terminal.name}" style="Bold"'';
+        italic_font = ''family="${config.theme.fonts.terminal.name}" style="Italic"'';
+        bold_italic_font = ''family="${config.theme.fonts.terminal.name}" style="Bold Italic"'';
 
         # Cursor: block that keeps blinking
         cursor_shape = "block";
@@ -23,7 +28,7 @@
         cursor_stop_blinking_after = 0.0;
 
         # Window
-        background_opacity = lib.mkDefault config.theme.opacity.terminal;
+        background_opacity = config.theme.opacity.terminal;
         hide_window_decorations = true;
         window_padding_width = 10;
         placement_strategy = "top-left";

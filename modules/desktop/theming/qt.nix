@@ -38,12 +38,12 @@
 
     theme.matugen.templates = {
       qt5ct = {
-        input_path = "${./templates/qtct-colors.conf}";
+        upstream = "qtct-colors.conf";
         output_path = "${config.xdg.configHome}/qt5ct/colors/matugen.conf";
       };
 
       qt6ct = {
-        input_path = "${./templates/qtct-colors.conf}";
+        upstream = "qtct-colors.conf";
         output_path = "${config.xdg.configHome}/qt6ct/colors/matugen.conf";
       };
     };

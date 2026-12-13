@@ -1,14 +1,5 @@
-{
-  self,
-  inputs,
-  ...
-}: {
+{self, ...}: {
   flake.homeModules.theming = {
-    pkgs,
-    config,
-    lib,
-    ...
-  }: {
     imports = with self.homeModules; [
       fonts
       fontSizes

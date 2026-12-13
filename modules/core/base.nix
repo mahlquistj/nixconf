@@ -9,6 +9,7 @@
       networking
       security
       myHomeManager
+      shells
     ];
 
     users.defaultUserShell = pkgs.bash;

@@ -67,6 +67,8 @@
       ];
 
       fonts.fontconfig = {
+        # home-manager only; `useEmbeddedBitmaps` is a NixOS option and is not
+        # available here (it belongs in the system fonts module).
         enable = true;
 
         defaultFonts = {
@@ -75,11 +77,7 @@
           monospace = [cfg.monospace.name];
           emoji = [cfg.emoji.name];
         };
-
-        useEmbeddedBitmaps = true;
       };
-
-      enableDefaultPackages = true;
     };
   };
 }

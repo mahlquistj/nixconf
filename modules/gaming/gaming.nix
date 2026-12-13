@@ -3,6 +3,13 @@
   inputs,
   ...
 }: {
+  # TODO: Make a sort of gaming "capabilities" option for different hosts
+  # This would enable us to e.g. only install star-citizen, steam, etc. on
+  # hosts that can either handle them or are designated as "gaming" machines.
+  # We, as an example, also don't want to install games on a work based pc.
+  #
+  # Maybe gaming.packages = [] would be fitting?
+
   flake.nixosModules.gaming = {pkgs, ...}: {
     programs = {
       steam = {

@@ -9,7 +9,7 @@
     # Nix flake structure helpers
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";
-    wrapper-modules = "github:BirdeeHub/nix-wrapper-modules";
+    wrapper-modules.url = "github:BirdeeHub/nix-wrapper-modules";
 
     # Home manager
     home-manager = {
@@ -103,6 +103,11 @@
     skwd-wall = {
       url = "github:liixini/skwd-wall/nix";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    matugen-themes = {
+      url = "github:InioX/matugen-themes";
+      flake = false;
     };
   };
 

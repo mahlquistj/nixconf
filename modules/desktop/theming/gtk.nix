@@ -45,12 +45,12 @@
 
     theme.matugen.templates = {
       gtk3 = {
-        input_path = "${./templates/gtk-colors.css}";
+        upstream = "gtk-colors.css";
         output_path = "${config.xdg.configHome}/gtk-3.0/colors.css";
       };
 
       gtk4 = {
-        input_path = "${./templates/gtk-colors.css}";
+        upstream = "gtk-colors.css";
         output_path = "${config.xdg.configHome}/gtk-4.0/colors.css";
       };
     };

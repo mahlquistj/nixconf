@@ -1,12 +1,5 @@
 {
-  flake.homeModules.fonts = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    cfg = config.theme.fontSizes;
-  in {
+  flake.homeModules.fontSizes = {lib, ...}: {
     options.theme.fontSizes = {
       small = lib.mkOption {
         type = lib.types.numbers.positive;

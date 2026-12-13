@@ -9,7 +9,7 @@
       modules = [
         self.homeModules.maj
         {
-          home.uername = "maj";
+          home.username = "maj";
           home.homeDirectory = "/home/maj";
         }
       ];
@@ -28,12 +28,40 @@
 
     homeModules.maj = {pkgs, ...}: {
       imports = with self.homeModules; [
-        niri
         theming
+
+        # Desktop
+        niri
+        swaync
+        swaylock
 
         # Terminal
         kitty
+        bash
+        starship
+        atuin
+        fzf
+        yazi
+        zoxide
 
+        # AI
+        pi
+        ollama
+
+        # Launcher
+        vicinae
+
+        # Programs
+        discord
+        git
+        btop
+        nodejs
+        neovim
+        spotify
+        zed
+        obisidian
+
+        # Games
         star-citizen
         gaming
       ];
@@ -46,6 +74,8 @@
           dig
           wayscriber
           udiskie
+          bat
+          fd
         ];
 
         file = {
@@ -63,9 +93,14 @@
           ".face.icon" = {
             source = ../../media/.face.icon;
           };
+          # Random wallpaper script
+          ".scripts/random-wallpaper.sh" = {
+            source = ./maj/scripts/random-wallpaper.sh;
+          };
         };
 
         pointerCursor = {
+          enable = true;
           gtk.enable = true;
           x11.enable = true;
           name = "phinger-cursors-light";
@@ -131,6 +166,14 @@
 
       gtk.iconTheme = {name = "Papirus-Dark";};
 
+      # The standalone homeConfigurations.maj builds its own package set, so
+      # the license/unfree settings that nixosModules.maj gets from the system
+      # have to be repeated here (JoyPixels is the one that trips first).
+      nixpkgs.config = {
+        allowUnfree = true;
+        joypixels.acceptLicense = true;
+      };
+
       # Niri additional settings
       wayland.windowManager.niri.settings = {
         keyboard.xkb = {
@@ -143,6 +186,7 @@
           {spawn-at-startup = ["udiskie"];}
           {spawn-at-startup = ["solaar" "-w" "hide"];}
           {spawn-at-startup = ["wayscriber" "-d"];}
+          {spawn-at-startup = ["skwd-helm" "random"];}
           # Add bar later on
         ];
 
@@ -152,12 +196,14 @@
           "Mod+N".spawn = ["swaync-client" "-t"];
           "Mod+D".spawn = ["wayscriber" "--daemon-toggle"];
           "Mod+Escape".spawn = ["swaylock" "-f"];
+          "Mod+Shift+P".spawn = ["skwd-wall-v2"];
+          "Mod+P".spawn = ["~/.scripts/random-wallpaper.sh"];
         };
       };
 
       xdg.enable = true;
 
-      home.stateversion = "24.11";
+      home.stateVersion = "24.11";
     };
   };
 }

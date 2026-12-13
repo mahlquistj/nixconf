@@ -11,7 +11,7 @@
       ];
     };
 
-    flake.nixosModules.desktop = {pkgs, ...}: {
+    nixosModules.desktop = {pkgs, ...}: {
       imports = with self.nixosModules; [
         ./hardware-configuration.nix
         base
@@ -22,9 +22,11 @@
         radeon9070xt # GPU
         audio
         scarlett2i2 # Audio interface
+        bluetooth
 
         # Window manager
         niri
+        wl-clipboard
 
         # Gaming stuff
         star-citizen-kernel-options

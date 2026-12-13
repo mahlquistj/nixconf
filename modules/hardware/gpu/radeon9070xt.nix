@@ -23,13 +23,13 @@
         enable = true;
         package = mesa;
         package32 = pkgsi686Linux.mesa;
-        enable32bit = true;
+        enable32Bit = true;
         extraPackages = [
           rocmPackages.clr.icd
           vulkan-loader
           vulkan-validation-layers
           libvdpau-va-gl
-          liba-vdpau-driver
+          libva-vdpau-driver
         ];
       };
     };
