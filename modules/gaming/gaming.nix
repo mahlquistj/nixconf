@@ -51,6 +51,8 @@
       heroic
       protonup-qt
       gamescope
+      wine
+      winetricks
     ];
   };
 }

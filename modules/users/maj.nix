@@ -9,13 +9,12 @@
       pkgs,
       ...
     }: {
-      imports = with self.nixosModules; [
-        ollama
-      ];
-
       users.users.maj = {
         isNormalUser = true;
         extraGroups = ["networkmanager" "wheel" "audio" "gamemode"];
+        # Start the user's systemd instance (and therefore the ollama user
+        # service) at boot, not just at login.
+        linger = true;
       };
 
       nixpkgs.config.joypixels.acceptLicense = true;
@@ -48,6 +47,7 @@
 
         # AI
         pi
+        ollama
 
         # Launcher
         vicinae
@@ -190,6 +190,7 @@
 
         skwd-wall = {
           enable = true;
+          drawing.enable = true;
 
           # Curated shaders, with the timings from the old random-wallpaper script.
           # Use null for a shader to keep skwd's own authored timing instead.

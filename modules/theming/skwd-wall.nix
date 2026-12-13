@@ -12,7 +12,8 @@
 
     suite =
       [cfg.package]
-      ++ lib.optional cfg.steamworks.enable packages.skwd-deck-steamworks;
+      ++ lib.optional cfg.steamworks.enable packages.skwd-deck-steamworks
+      ++ lib.optional cfg.drawing.enable packages.skwd-drawing-model;
 
     # What this module wants skwd to run with. A plain attrset rather than an
     # option default, so that `settings` overrides merge recursively instead of
@@ -39,8 +40,7 @@
 
       # skwd's own matugen wiring. Overriding `command` makes it call our wrapper,
       # which reads the home-manager generated ~/.config/matugen/config.toml.
-      matugen.command =
-        "${lib.getExe config.theme.matugen.applyColors} %path% %mode%";
+      matugen.command = "${lib.getExe config.theme.matugen.applyColors} %path% %mode%";
 
       # With an allowlist the picker below writes a single shader in before every
       # apply, so the daemon must not run its own random selection.
@@ -63,37 +63,43 @@
     # set` requires the picker GUI, while `import` talks to the daemon. Leaving out
     # wallpaper/assets makes it a pure settings pack, so applying it never overrides
     # the current wallpaper.
-    mkPack = name: overlay: pkgs.linkFarm "skwd-${name}" [
-      {
-        name = "manifest.json";
-        path = pkgs.writeText "manifest.json" (builtins.toJSON {
-          schema = 1;
-          name = name;
-          created_by = "nixconf";
-          assets = [];
-        });
-      }
-      {
-        name = "config.overlay.json";
-        path = pkgs.writeText "config.overlay.json" (builtins.toJSON overlay);
-      }
-    ];
+    mkPack = name: overlay:
+      pkgs.linkFarm "skwd-${name}" [
+        {
+          name = "manifest.json";
+          path = pkgs.writeText "manifest.json" (builtins.toJSON {
+            schema = 1;
+            name = name;
+            created_by = "nixconf";
+            assets = [];
+          });
+        }
+        {
+          name = "config.overlay.json";
+          path = pkgs.writeText "config.overlay.json" (builtins.toJSON overlay);
+        }
+      ];
 
     # skwd keeps exactly one shader in its config and `skwd-helm apply' has no
     # transition flag (unknown flags are ignored, not rejected), so a curated set is
     # expressed as one look pack per allowed shader.
-    transitionPacks = lib.mapAttrs (
-      name: duration:
-        mkPack "transition-${name}" {
-          transition = {
-            enabled = true;
-            shader = name;
-            # null duration keeps the timing skwd authored for that shader.
-            presetTiming = duration == null;
-            durationMs = if duration == null then 2000 else duration;
-          };
-        }
-    ) cfg.transitions;
+    transitionPacks =
+      lib.mapAttrs (
+        name: duration:
+          mkPack "transition-${name}" {
+            transition = {
+              enabled = true;
+              shader = name;
+              # null duration keeps the timing skwd authored for that shader.
+              presetTiming = duration == null;
+              durationMs =
+                if duration == null
+                then 2000
+                else duration;
+            };
+          }
+      )
+      cfg.transitions;
 
     allowedTransitions = builtins.attrNames transitionPacks;
 
@@ -141,6 +147,8 @@
 
       steamworks.enable =
         lib.mkEnableOption "Steam Workshop integration";
+
+      drawing.enable = lib.mkEnableOption "Skwd drawing model";
 
       transitions = lib.mkOption {
         type = lib.types.attrsOf (lib.types.nullOr lib.types.ints.unsigned);
@@ -194,7 +202,10 @@
       pickerPackage = lib.mkOption {
         type = lib.types.nullOr lib.types.package;
         readOnly = true;
-        default = if cfg.transitions != {} then picker else null;
+        default =
+          if cfg.transitions != {}
+          then picker
+          else null;
         description = "The skwd-random-wallpaper script, if an allowlist is set.";
       };
     };
