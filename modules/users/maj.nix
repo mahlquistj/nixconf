@@ -221,6 +221,7 @@
 
       programs.mangohus.settings.blacklist = lib.concatStringsSep "," [
         "discord-phoenix"
+        "skwd-wall-v2"
       ];
 
       gtk.iconTheme = {name = "Papirus-Dark";};
