@@ -44,10 +44,28 @@
         playerctl
       ];
 
+      # Colours are rendered into colors.kdl by Matugen rather than baked into the
+      # config home-manager generates. niri watches included files and live-reloads
+      # them, so a wallpaper change recolours borders/rings without a restart.
+      # The section merges property-by-property, and this module sets no colour
+      # properties of its own, so nothing here is shadowed.
+      theme.matugen.templates.niri = {
+        upstream = "niri-colors.kdl";
+        output_path = "${config.xdg.configHome}/niri/colors.kdl";
+      };
+
       wayland = {
         windowManager.niri = {
           enable = true;
           settings = {
+            # `optional` keeps `niri validate` happy in home-manager's build sandbox,
+            # where the Matugen output does not exist yet; without it a missing include
+            # is a hard parse error and the whole build fails.
+            include = {
+              _args = ["${config.xdg.configHome}/niri/colors.kdl"];
+              _props = {optional = true;};
+            };
+
             prefer-no-csd = {};
 
             input.focus-follows-mouse = {};

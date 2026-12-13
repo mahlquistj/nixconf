@@ -7,6 +7,13 @@ muted = "{{colors.outline.default.hex}}"
 primary = "{{colors.primary.default.hex}}"
 on_primary = "{{colors.on_primary.default.hex}}"
 
+# Foreground for anything drawn on top of an accent background. The prompt
+# formats reuse this single name across primary/secondary/tertiary/error and the
+# fixed success/warning fills, so it has to be one contrasting colour. It is not
+# optional: when any colour name in a segment style is undefined, starship drops
+# the whole style, so a missing key silently removes the background too.
+accent_fg = "{{colors.on_primary.default.hex}}"
+
 secondary = "{{colors.secondary.default.hex}}"
 on_secondary = "{{colors.on_secondary.default.hex}}"
 

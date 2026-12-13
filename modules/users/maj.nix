@@ -27,7 +27,12 @@
       };
     };
 
-    homeModules.maj = {pkgs, ...}: {
+    homeModules.maj = {
+      pkgs,
+      config,
+      lib,
+      ...
+    }: {
       imports = with self.homeModules; [
         theming
 
@@ -63,6 +68,7 @@
         neovim
         spotify
         zed
+        zen-browser
         obsidian
         nemo
       ];
@@ -186,7 +192,15 @@
 
         colorScheme = "dark";
 
-        matugen.enable = true;
+        matugen = {
+          enable = true;
+
+          # Steam millennium material theme matugen template
+          templates.millennium = {
+            source = ../templates/millennium-material.css;
+            output_path = "${config.home.homeDirectory}/.steam/steam/millennium/themes/Material-Theme/css/main/colors/matugen.css";
+          };
+        };
 
         skwd-wall = {
           enable = true;
@@ -204,6 +218,10 @@
           };
         };
       };
+
+      programs.mangohus.settings.blacklist = lib.concatStringsSep "," [
+        "discord-phoenix"
+      ];
 
       gtk.iconTheme = {name = "Papirus-Dark";};
 

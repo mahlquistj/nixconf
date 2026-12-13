@@ -12,7 +12,9 @@
     theme.matugen.templates.spicetify = {
       upstream = "spicetify.ini";
       output_path = "${config.xdg.configHome}/spicetify/Themes/Sleek/color.ini";
-      post_hook = "spicetify apply -n";
+      # Matugen runs hooks through `$SHELL -c`, and spicetify-nix wires its CLI
+      # into the activation rather than onto PATH, so name the binary explicitly.
+      post_hook = "${lib.getExe config.programs.spicetify.spicetifyPackage} apply -n";
     };
 
     programs.spicetify = {

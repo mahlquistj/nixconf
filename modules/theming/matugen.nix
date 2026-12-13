@@ -113,7 +113,10 @@
     };
 
     config = lib.mkIf cfg.enable {
-      home.packages = [pkgs.matugen];
+      # The script belongs in the profile too: re-theming by hand
+      # (`apply-colors <wallpaper> dark`) is the only way to pick up a palette
+      # change without waiting for the daemon to rotate.
+      home.packages = [pkgs.matugen applyColors];
 
       theme.matugen.applyColors = applyColors;
 

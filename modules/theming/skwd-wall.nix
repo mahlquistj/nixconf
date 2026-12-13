@@ -103,6 +103,48 @@
 
     allowedTransitions = builtins.attrNames transitionPacks;
 
+    # systemd does not expand a leading "~", and home-manager's xdg.cacheHome
+    # defaults to "~/.cache", so resolve it against the real home directory.
+    cacheRoot =
+      if lib.hasPrefix "~" config.xdg.cacheHome then
+        config.home.homeDirectory + lib.removePrefix "~" config.xdg.cacheHome
+      else
+        config.xdg.cacheHome;
+
+    # skwd records the wallpaper it applied; ask the daemon first (per-output truth)
+    # and fall back to its cached record when the daemon is not reachable.
+    rethemeScript = pkgs.writeShellScript "skwd-retheme" ''
+      set -uo pipefail
+
+      cache="''${XDG_CACHE_HOME:-$HOME/.cache}/skwd-wall-v2"
+      image=""
+
+      if out=$(skwd-helm current --json 2>/dev/null); then
+        image=$(printf '%s' "$out" | jq -r '.outputs[0].path // empty' 2>/dev/null || true)
+      fi
+
+      if [ -z "$image" ] && [ -f "$cache/last-applied.json" ]; then
+        image=$(jq -r '.any.path // empty' "$cache/last-applied.json" 2>/dev/null || true)
+      fi
+
+      if [ -z "$image" ] || [ ! -f "$image" ]; then
+        echo "skwd-retheme: no current wallpaper, skipping"
+        exit 0
+      fi
+
+      # No mode argument: apply-colors falls back to the theme it was built with.
+      #
+      # matugen exits non-zero if ANY post_hook fails, and a hook can fail for
+      # harmless reasons (spicetify apply before Spotify is backed up). The other
+      # templates are still written, and letting the unit fail repeatedly trips its
+      # trigger limit, which puts the .path unit in a permanent failed state and
+      # silently stops all colour updates. So report the failure but succeed.
+      if ! apply-colors "$image"; then
+        echo "skwd-retheme: colour generation reported a failure (see above)" >&2
+      fi
+      exit 0
+    '';
+
     picker = pkgs.writeShellScriptBin "skwd-random-wallpaper" ''
       set -euo pipefail
 
@@ -128,6 +170,15 @@
       idx=$(( RANDOM % ''${#packs[@]} ))
       shader="''${shaders[$idx]}"
       pack="''${packs[$idx]}"
+
+      # niri spawns this at session start, which can beat the daemon: skwd-helm
+      # exits 3 when it cannot reach the socket, so wait for it first.
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        if "$helm" current > /dev/null 2>&1; then
+          break
+        fi
+        sleep 1
+      done
 
       "$helm" import "$pack" --merge > /dev/null
       "$helm" apply "$image" > /dev/null
@@ -235,9 +286,24 @@
           ExecStart = "${cfg.package}/bin/skwd-walld";
           Restart = "on-failure";
 
-          # The daemon spawns the matugen command, so it has to be reachable.
+          # skwd probes for a `matugen` binary before it will use the matugen
+          # engine at all - without it the log reads "theme backend 'matugen'
+          # unavailable, falling back to native" and no palette is ever generated.
+          # It then spawns `matugen.command` from this environment, so dconf (which
+          # apply-colors calls) has to be reachable too, along with the coreutils
+          # and setuid pkexec that the matugen post_hooks depend on.
           Environment = [
-            "PATH=${lib.makeBinPath (suite ++ [config.theme.matugen.applyColors])}"
+            "PATH=${
+              lib.makeBinPath (
+                suite
+                ++ [
+                  pkgs.matugen
+                  pkgs.dconf
+                  pkgs.coreutils
+                  config.theme.matugen.applyColors
+                ]
+              )
+            }:/run/wrappers/bin"
           ];
         };
 
@@ -251,7 +317,6 @@
       systemd.user.services.skwd-config = {
         Unit = {
           Description = "Apply Nix-declared Skwd settings";
-          After = ["skwd-walld.service"];
           Wants = ["skwd-walld.service"];
           PartOf = ["graphical-session.target"];
         };
@@ -259,10 +324,93 @@
         Service = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${cfg.package}/bin/skwd-helm import ${lookPack} --merge";
+
+          # Deliberately no `After=skwd-walld.service`: skwd-walld is
+          # After=graphical-session.target and the target ends up ordered after
+          # this unit, so that edge closed a cycle and systemd deleted the job at
+          # session start (`Found ordering cycle: skwd-config ... deleted to break
+          # ordering cycle`). `skwd-helm import` exits 3 when the daemon is
+          # unreachable, so poll for it instead of ordering against it.
+          ExecStart = ''
+            ${pkgs.bash}/bin/bash -c 'for i in {1..20}; do ${cfg.package}/bin/skwd-helm import ${lookPack} --merge && exit 0; sleep 1; done; exit 1'
+          '';
         };
 
         Install.WantedBy = ["graphical-session.target"];
+      };
+
+      # ---------------------------------------------------------------------------
+      # Colour bridge (workaround for a missing Skwd feature)
+      # ---------------------------------------------------------------------------
+      # TODO(skwd): upstream lacks the hook this pipeline actually needs.
+      #
+      # The intent was for the daemon to *call* our template pipeline whenever it
+      # changes the wallpaper. skwd 1.0.0-beta.29 parses settings for that and even
+      # accepts them through `skwd-helm import`, but never acts on any of them:
+      #
+      #   matugen.command         accepted; used only as the path to the matugen
+      #                           binary, not as an overridable command
+      #   matugen.externalCommand accepted by import, ignored at runtime
+      #   externalMatugenCommand  present in config.json (null), ignored
+      #   theme.authority=external accepted by import, changes nothing
+      #
+      # The journal shows why. Every apply logs
+      #
+      #   matugen ok for <wallpaper> (--source-color-index 0)
+      #
+      # which is skwd's own built-in command template
+      #   matugen -c %config% image %path% -t %scheme% -m %mode% --source-color-index %index%
+      # and the %config% it passes is ~/.cache/skwd-wall-v2/matugen/config.toml,
+      # whose [templates] section is empty. So matugen only regenerates skwd's own
+      # palette; none of the Nix-registered templates (kitty, gtk, qt, btop,
+      # spicetify, starship, the greeter) are ever rendered from ~/.config/matugen.
+      #
+      # Feature request, for the GitHub issue: when theme.engine = matugen, honour an
+      # external colour command (or an external matugen config / template directory)
+      # so an outside source of truth such as a Nix-managed ~/.config/matugen can own
+      # the generated files instead of the vendored template set.
+      #
+      # Meanwhile: skwd does rewrite its palette on every change, so watch that file
+      # and retheme from the wallpaper it resolved. Fully declarative; the only cost
+      # is one extra matugen run per change.
+      systemd.user.paths.skwd-retheme = {
+        Unit = {
+          Description = "Watch the Skwd palette for wallpaper changes";
+          # Rapid changes (the picker, a slideshow) collapse into one retheme.
+          TriggerLimitIntervalSec = "10s";
+          TriggerLimitBurst = "20";
+        };
+
+        Path = {
+          PathChanged = "${cacheRoot}/skwd-wall-v2/colors.json";
+          Unit = "skwd-retheme.service";
+        };
+
+        Install.WantedBy = ["graphical-session.target"];
+      };
+
+      systemd.user.services.skwd-retheme = {
+        Unit.Description = "Regenerate Nix-owned Matugen colours";
+
+        Service = {
+          Type = "oneshot";
+
+          # The unit's PATH is inherited by every matugen post_hook, and those
+          # scripts are plain bash: starship-merge-config needs mkdir/cat/mv and
+          # login-greeter-sync needs rm/cp/timeout plus pkexec from the setuid
+          # wrappers. Without coreutils they die with exit 127 ("mkdir: command
+          # not found") while matugen itself still prints a normal palette run.
+          Environment = "PATH=${
+            lib.makeBinPath [
+              pkgs.jq
+              pkgs.coreutils
+              cfg.package
+              config.theme.matugen.applyColors
+            ]
+          }:/run/wrappers/bin";
+
+          ExecStart = rethemeScript;
+        };
       };
     };
   };
