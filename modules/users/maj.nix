@@ -177,7 +177,7 @@
           small = 10;
           normal = 12;
           large = 16;
-          terminal = 14;
+          terminal = 12;
         };
 
         opacity = {
@@ -283,7 +283,11 @@
           icat = "kitten icat";
 
           # Nix
-          dev = "nix develop . --command bash";
+          # Name `bash` explicitly: a dev shell puts stdenv's non-interactive
+          # bash (built without readline, so no `bind`/`complete` builtins) on
+          # PATH ahead of the login shell's, which makes ble.sh refuse to attach
+          # and leaves starship printing raw \\[\\] sequences.
+          dev = "nix develop . --command ${pkgs.bashInteractive}/bin/bash";
           nrb = "/run/wrappers/bin/sudo nixos-rebuild switch --flake ~/nixconf#$(hostname)";
         };
       };

@@ -34,7 +34,17 @@
         # hardcoded them here before too, so they never tracked the scheme.
         palettes.dynamic = {
           segment_bg = "8"; # surface_variant (surface_container_high has no slot)
-          icon_bg = "0"; # surface (surface_container_low)
+          # RULE: no `bg:` style may resolve to kitty color0 -- it is the same
+          # value as `background`, so a cell painted with it is indistinguishable
+          # from the window itself. color0 is fine as a foreground.
+          #
+          # Icon chip: on_secondary. Dark and nearly neutral, and it sits between
+          # surface (the window) and surface_variant (segment body), which is the
+          # layering the old surface_container_low gave. CAVEAT: on_* roles invert
+          # with the scheme, so if theme.colorScheme ever becomes light/auto this
+          # turns near-white -- the mode-robust answer is a vendored kitty template
+          # that emits surface_container_low into a free slot.
+          icon_bg = "235";
           text = "7"; # on_surface
           muted = "15"; # on_surface_variant (outline has no slot, reads lighter)
 

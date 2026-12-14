@@ -50,12 +50,17 @@ written during this migration. Current shape:
   `inputs.matugen-themes` (github:InioX/matugen- themes, `flake = false`),
   `source` a local path (`../templates/...`). Exactly one of the two must be
   set.
-- Registered templates today: `gtk3`, `gtk4` (`gtk-colors.css`), `qt5ct`,
+- Registered templates today (12): `gtk3`, `gtk4` (`gtk-colors.css`), `qt5ct`,
   `qt6ct` (`qtct-colors.conf`), `btop` (`btop.theme`), `kitty`
-  (`kitty-colors.conf`), `spicetify` (`spicetify.ini`), `starship` (local
-  `modules/templates/starship.toml`, merged into the generated `starship.toml`
-  by a `post_hook`, with `STARSHIP_CONFIG` pointed at the merged file) and
-  `login-greeter` (local `modules/templates/noctalia-greeter.toml`, a palette
+  (`kitty-colors.conf`, with a `post_hook` pushing the palette to live terminals
+  over kitty remote control), `niri` (`niri-colors.kdl`, pulled into the
+  generated `config.kdl` with `optional=true`), `spicetify` (`spicetify.ini`, no
+  `post_hook` because spicetify-nix patches at build time), `zed`
+  (`zed-colors.json`) and `yazi` (`yazi-theme.toml`); plus the local
+  `login-greeter` (`modules/templates/noctalia-greeter.toml`, synced into the
+  greeter by a `post_hook`) and `millennium`
+  (`modules/templates/millennium-material.css`). `starship` is no longer a
+  template — its palette is static kitty indices (see colour debt below).
 - `apply-colors <image> [mode]` is the single entry point. It never _reads_ a
   colour preference (that was a loop: it used to query `gsettings`, which the
   script itself writes). Mode comes from its argument, else from the Nix-time
@@ -652,18 +657,20 @@ markers:
 
 | file                            | line   | what                                                                                |
 | ------------------------------- | ------ | ----------------------------------------------------------------------------------- |
-| `modules/programs/neovim.nix`   | 107    | `theme.enable = false` — needs a Matugen-generated colourscheme (nvf `theme` block) |
-| `modules/programs/zed.nix`      | 32     | `theme.dark = "Catppuccin Mocha"`                                                   |
-| `modules/programs/obsidian.nix` | 31, 35 | `cssTheme = "Catppuccin"`, `accentColor = "#fab387"`                                |
-| `modules/programs/fzf.nix`      | 28     | `--color bg,fg,…`                                                                   |
-| `modules/programs/bash.nix`     | 129    | `ble-face auto_complete` + syntax-highlight faces                                   |
-| `modules/programs/octotype.nix` | 12     | Catppuccin hexes in the generated `octotype/config.toml`                            |
-| `modules/programs/swaync.nix`   | —      | written colour-free, no marker; needs a `style.css` template                        |
+| `modules/programs/neovim.nix`   | 107    | `theme.enable = false` — needs a Matugen-generated colourscheme                      |
+| `modules/programs/obsidian.nix` | 31, 35 | `cssTheme = "Catppuccin"`, `accentColor = "#fab387"`                                 |
+| `modules/programs/octotype.nix` | 12     | Catppuccin hexes in the generated `octotype/config.toml`                             |
+| `modules/programs/swaync.nix`   | —      | written colour-free, no marker; needs a `style.css` template                         |
 
-Registered templates: `gtk3`, `gtk4`, `qt5ct`, `qt6ct`, `btop`, `kitty`,
-`spicetify`, `starship` (from local `modules/templates/starship.toml`; upstream
-also ships a generic `starship-colors.toml`) and `login-greeter` (from local
-`modules/templates/noctalia-greeter.toml`). **Ask before adding new templates.**
+Filled without new templates since this table was written: `zed` and `yazi`
+register upstream templates, and `starship`, `fzf` plus the ble.sh faces use the
+reserved kitty slots 232-255 directly — Matugen then reaches them through the
+terminal palette, which also repaints shells that are already open.
+
+Registered templates (12): `btop`, `gtk3`, `gtk4`, `kitty`, `login-greeter`,
+`millennium`, `niri`, `qt5ct`, `qt6ct`, `spicetify`, `yazi`, `zed`. Only four
+colour-debt markers remain in the code (neovim, obsidian ×2, octotype). **Ask
+before adding new templates.**
 
 Useful: `inputs.matugen-themes/templates` already contains candidates for the
 debt above — `nvim-colors.vim`, `zed-colors.json`, `obsidian.css`,
