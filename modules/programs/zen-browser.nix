@@ -16,7 +16,7 @@
     # is rebuilt — the only cost is lazily evaluating a few attributes.
     addonPkgs = import inputs.nixpkgs {
       system = pkgs.stdenv.hostPlatform.system;
-      config = { allowUnfree = true; };
+      config = {allowUnfree = true;};
       overlays = [inputs.firefox-addons.overlays.default];
     };
 
@@ -77,13 +77,15 @@
 
       profiles.default = {
         extensions = {
-          packages = [
-            addonPkgs.firefox-addons.ublock-origin
-            addonPkgs.firefox-addons.dashlane
-            addonPkgs.firefox-addons.youtube-recommended-videos
-          ] ++ lib.optionals (config.programs.vicinae.enable or false) [
-            vicinae-addon
-          ];
+          packages =
+            [
+              addonPkgs.firefox-addons.ublock-origin
+              addonPkgs.firefox-addons.dashlane
+              addonPkgs.firefox-addons.youtube-recommended-videos
+            ]
+            ++ lib.optionals (config.programs.vicinae.enable or false) [
+              vicinae-addon
+            ];
         };
 
         settings = {

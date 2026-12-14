@@ -138,6 +138,17 @@ in {
       # upstream module installs the package from the flake input.
       programs.fancontrol-gui.enable = true;
 
+      # This host's RX 9070 XT makes Phoenix's screenshare stutter for viewers while
+      # the local desktop stays responsive: RADV encodes AV1 through Vulkan Video and
+      # blocks on queue fences behind the game's in-flight submissions. Hiding the
+      # extensions moves the same AV1 encode to Mesa's VA-API/VCN path. Measured
+      # 2026-12-14 on an identical launch command: `vk-video-wait` disappears, the VA
+      # driver (libgallium) stays mapped, encode threads stay at ~60%/27% CPU (so not
+      # software AV1), stream TX goes ~2.2 -> ~5.6 Mbps, and viewers report no lag.
+      # The residual spikes when switching niri workspaces are a separate, compositor
+      # side effect (re-layout/blur burst jumping the encoder's fence chain).
+      my.discord-phoenix.disableRadvVulkanVideo = true;
+
       # Monitor layout has to live here: home-manager is what writes
       # ~/.config/niri/config.kdl, and nixpkgs' `programs.niri` has no `settings`
       # option (that one comes from the niri flake's nixosModules, which is not

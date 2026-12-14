@@ -50,13 +50,16 @@ written during this migration. Current shape:
   `inputs.matugen-themes` (github:InioX/matugen- themes, `flake = false`),
   `source` a local path (`../templates/...`). Exactly one of the two must be
   set.
-- Registered templates today (12): `gtk3`, `gtk4` (`gtk-colors.css`), `qt5ct`,
+- Registered templates today (13): `gtk3`, `gtk4` (`gtk-colors.css`), `qt5ct`,
   `qt6ct` (`qtct-colors.conf`), `btop` (`btop.theme`), `kitty`
   (`kitty-colors.conf`, with a `post_hook` pushing the palette to live terminals
   over kitty remote control), `niri` (`niri-colors.kdl`, pulled into the
   generated `config.kdl` with `optional=true`), `spicetify` (`spicetify.ini`, no
   `post_hook` because spicetify-nix patches at build time), `zed`
-  (`zed-colors.json`) and `yazi` (`yazi-theme.toml`); plus the local
+  (`zed-colors.json`), `yazi` (`yazi-theme.toml`) and `neovim`
+  (`neovim/template.lua`, written to `~/.cache/nvim/matugen.lua` because nvf owns
+  `~/.config/nvim` as a read-only store path, with a `post_hook` that sends
+  SIGUSR1 to running instances for hot reload); plus the local
   `login-greeter` (`modules/templates/noctalia-greeter.toml`, synced into the
   greeter by a `post_hook`) and `millennium`
   (`modules/templates/millennium-material.css`). `starship` is no longer a
@@ -657,20 +660,22 @@ markers:
 
 | file                            | line   | what                                                                                |
 | ------------------------------- | ------ | ----------------------------------------------------------------------------------- |
-| `modules/programs/neovim.nix`   | 107    | `theme.enable = false` — needs a Matugen-generated colourscheme                      |
 | `modules/programs/obsidian.nix` | 31, 35 | `cssTheme = "Catppuccin"`, `accentColor = "#fab387"`                                 |
 | `modules/programs/octotype.nix` | 12     | Catppuccin hexes in the generated `octotype/config.toml`                             |
 | `modules/programs/swaync.nix`   | —      | written colour-free, no marker; needs a `style.css` template                         |
 
-Filled without new templates since this table was written: `zed` and `yazi`
-register upstream templates, and `starship`, `fzf` plus the ble.sh faces use the
-reserved kitty slots 232-255 directly — Matugen then reaches them through the
-terminal palette, which also repaints shells that are already open.
+Filled since this table was written: `zed`, `yazi` and `neovim` register
+upstream templates (neovim additionally wires a SIGUSR1 hot-reload entry, and
+nvf's native `vim.theme.name = "base16"` installs RRethy/base16-nvim), while
+`starship`, `fzf` and the ble.sh faces use the reserved kitty slots 232-255
+directly — Matugen then reaches them through the terminal palette, which also
+repaints shells that are already open.
 
-Registered templates (12): `btop`, `gtk3`, `gtk4`, `kitty`, `login-greeter`,
-`millennium`, `niri`, `qt5ct`, `qt6ct`, `spicetify`, `yazi`, `zed`. Only four
-colour-debt markers remain in the code (neovim, obsidian ×2, octotype). **Ask
-before adding new templates.**
+Registered templates (13): `btop`, `gtk3`, `gtk4`, `kitty`, `login-greeter`,
+`millennium`, `neovim`, `niri`, `qt5ct`, `qt6ct`, `spicetify`, `yazi`, `zed`.
+Three colour-debt markers remain in the code (obsidian ×2, octotype), plus
+swaync which has no marker and needs an authored template. **Ask before adding
+new templates.**
 
 Useful: `inputs.matugen-themes/templates` already contains candidates for the
 debt above — `nvim-colors.vim`, `zed-colors.json`, `obsidian.css`,
@@ -818,6 +823,19 @@ and get silently dropped — copy bytes from the old file instead.
 
 ### Module-writing gotchas (learned the expensive way)
 
+- Matugen `post_hook`s run in the **systemd user service's** PATH — which is only
+  jq/coreutils/skwd/apply-colors plus `/run/wrappers/bin`. There is no procps and
+  not even the home-manager profile `bin` there, so every command in a hook must
+  be an absolute path (`lib.getExe' pkgs.procps "pkill"`). A bare `pgrep` guard is
+  silently false and the hook becomes a no-op — which is exactly why the neovim
+  reload appeared to do nothing.
+- nvf's wrapper execs the editor as `.nvim-wrapped`, so `pkill -x nvim` only
+  reaches mnw's `--embed` helper and never the instance holding the autocmd.
+  Signal both names.
+- `nvim_set_hl` **replaces** the whole highlight group and accepts no `inherit`
+  key (that belongs to `nvim_get_hl`). Writing `{ bg = "NONE" }` to get
+  transparency therefore also erases the foreground; read the group back with
+  `nvim_get_hl`, set `bg = "NONE"` on the table and write it again.
 - Per-host home config belongs to the **host file**, never to a user module:
   `flake.homeModules.<host>` is declared in
   `modules/hosts/<host>/configuration.nix` and attached there with

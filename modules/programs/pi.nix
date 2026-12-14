@@ -1,5 +1,9 @@
 {
-  flake.homeModules.pi = {pkgs, ...}: let
+  flake.homeModules.pi = {
+    pkgs,
+    config,
+    ...
+  }: let
     pi-dir = ".pi";
   in {
     home = {
@@ -51,7 +55,7 @@
               "npm:@ff-labs/pi-fff"
             ];
             quietStartup = true;
-            theme = "dark";
+            theme = "matugen";
             editorPaddingX = 2;
             defaultProvider = "opencode-go";
             defaultModel = "qwen3.8-flash";
@@ -76,6 +80,11 @@
           };
         };
       };
+    };
+
+    theme.matugen.templates.pi = {
+      source = ../templates/pi-coding-agent.json;
+      output_path = "${config.home.homeDirectory}/${pi-dir}/agent/themes/matugen.json";
     };
   };
 }

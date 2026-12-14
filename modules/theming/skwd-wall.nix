@@ -349,6 +349,10 @@
           }
         ];
 
+        xdg.dataFile."skwd-drawing-model".source =
+          lib.mkIf cfg.drawing.enable
+          "${drawingModel}/share/skwd-deck/models/drawing";
+
         home.packages = suite ++ lib.optional (cfg.transitions != {}) picker;
 
         systemd.user.services.skwd-walld = {

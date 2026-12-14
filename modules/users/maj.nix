@@ -113,6 +113,8 @@
           VISUAL = "nvim";
           SUDO_EDITOR = "nvim";
 
+          LIBDISCORD_VIDEO_DENY_CODECS = "av1,h264";
+
           # Hint electron apps to use wayland
           NIXOS_OZONE_WL = "1";
           ELECTRON_OZONE_PLATFORM_HINT = "auto";
