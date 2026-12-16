@@ -41,9 +41,21 @@
   };
 
   flake.homeModules.gaming = {pkgs, ...}: {
+    # Session-wide MangoHud used to be enabled here, which is just
+    # home.sessionVariables { MANGOHUD = 1; MANGOHUD_DLSYM = 1; } -- i.e. a Vulkan
+    # implicit layer plus dlsym interposition injected into *every* GPU client in
+    # the session: the compositor, browsers, and discord-phoenix. MangoHud's own
+    # `blacklist` (see users/maj.nix) does suppress its hooks -- verified live:
+    # "[blacklist.cpp:86] process 'discord-phoenix' is blacklisted in MangoHud" --
+    # but the layer still maps and its amdgpu poller threads still spawn. Opt in
+    # per game instead, so only games carry the layer:
+    #   Steam:   global launch options  ->  MANGOHUD=1 %command%
+    #   Lutris/Heroic: set MANGOHUD=1 in the runner/system options
+    # Per-game tuning belongs in `settingsPerApplication` below (it writes
+    # $XDG_CONFIG_HOME/MangoHud/<app>.conf), not in the global settings.
     programs.mangohud = {
       enable = true;
-      enableSessionWide = true;
+      enableSessionWide = false;
     };
 
     home.packages = with pkgs; [
