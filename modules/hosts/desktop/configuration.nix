@@ -50,6 +50,10 @@ in {
         # Window manager
         niri
 
+        # D-Bus plumbing (power-profiles-daemon) that quickshell widgets talk
+        # to. The shell itself is per-user: `homeModules.quickshell`.
+        quickshell
+
         # Login screen (greetd + noctalia-greeter)
         login
 

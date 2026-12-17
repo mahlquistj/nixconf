@@ -38,6 +38,7 @@
 
         # Desktop
         niri
+        quickshell
         swaync
         swaylock
 

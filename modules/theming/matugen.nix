@@ -115,6 +115,20 @@
         description = "Templates registered for Matugen colour generation.";
       };
 
+      customColors = lib.mkOption {
+        type = lib.types.attrsOf lib.types.str;
+        default = {};
+        example = { success = "#2E7D32"; };
+        description = ''
+          Extra colour roles (`[config.custom_colors]`). Matugen derives the
+          full Material 3 family for each one (`on_<name>`, `<name>_container`,
+          `on_<name>_container`, fixed variants), harmonised with the wallpaper
+          like the built-in roles, and templates address them as
+          `colors.<name>.default.hex` (plus `colors.<name>_source` for the raw
+          hue). Useful for semantics M3 never defined, e.g. success.
+        '';
+      };
+
       applyColors = lib.mkOption {
         type = lib.types.package;
         readOnly = true;
@@ -144,7 +158,11 @@
         cfg.templates;
 
       xdg.configFile."matugen/config.toml".source = toml.generate "matugen-config.toml" {
-        config = {};
+        # The empty [config] table must stay: matugen rejects configs without
+        # it (json2x renders `config = {}` as `[config]`, as before).
+        config = lib.optionalAttrs (cfg.customColors != {}) {
+          custom_colors = cfg.customColors;
+        };
 
         templates = lib.mapAttrs resolveTemplate cfg.templates;
       };

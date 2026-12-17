@@ -117,6 +117,19 @@
           enable = true;
           formatOnSave = true;
           lspkind.enable = true;
+
+          # qmlls reads its project settings from a .qmlls.ini at the workspace
+          # root, and its default root guess for files in this repo is the repo
+          # itself (via .git) -- the wrong place. Pin it to the deployed
+          # quickshell config dir instead: that dir's .qmlls.ini is seeded once
+          # (empty) and then *owned by quickshell*, which rewrites it on every
+          # shell start/reload with the engine's own store import paths (the
+          # only thing that makes bare qmlls resolve QtQuick/Quickshell on
+          # NixOS) plus a buildDir mirror exposing the virtual `qs` module.
+          # Side effect: *every* QML buffer, anywhere on the machine, joins
+          # this project -- scratch files resolve too. See the LSP note in
+          # modules/shells/quickshell.nix.
+          servers.qmlls.root_dir = "${config.xdg.configHome}/quickshell";
         };
 
         formatter.conform-nvim.enable = true;
@@ -256,7 +269,10 @@
     };
 
     theme.matugen.templates.neovim = {
-      upstream = "neovim/template.lua";
+      # Vendored: upstream neovim/template.lua puts Material *container* roles in
+      # base0C/0D/0E, which are background fills and made ~90 highlight groups
+      # near-invisible. See modules/templates/neovim.lua for the measurements.
+      source = ../templates/neovim.lua;
       output_path = matugenPalette;
       post_hook = "${reloadNeovim}";
     };

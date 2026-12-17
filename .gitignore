@@ -4,3 +4,6 @@ result
 debug.log
 
 *.tar.gz
+
+**/.qmlls.ini
+modules/shells/quickshell/colors.json
