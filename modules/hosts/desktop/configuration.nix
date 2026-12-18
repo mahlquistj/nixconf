@@ -126,6 +126,9 @@ in {
       #   device = "alsa_input.usb-Focusrite_Scarlett_2i2_4th_Gen_S2X3CBU512BB15-00.HiFi__Mic2__source";
       # };
 
+      # Give the GPU-ID to lact to enable gamemode specific profiles for my GPU
+      hardware.radeon9070xt.lact.gpuId = "1002:7550-1043:0613-0000:03:00.0";
+
       boot.kernelPackages = pkgs.linuxPackages_latest;
     };
 
@@ -151,7 +154,7 @@ in {
       # software AV1), stream TX goes ~2.2 -> ~5.6 Mbps, and viewers report no lag.
       # The residual spikes when switching niri workspaces are a separate, compositor
       # side effect (re-layout/blur burst jumping the encoder's fence chain).
-      my.discord-phoenix.disableRadvVulkanVideo = true;
+      my.discord-phoenix.disableRadvVulkanVideo = false;
 
       # Monitor layout has to live here: home-manager is what writes
       # ~/.config/niri/config.kdl, and nixpkgs' `programs.niri` has no `settings`
