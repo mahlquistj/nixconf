@@ -93,7 +93,7 @@ ExpandingPanel {
                     anchors.verticalCenter: parent.verticalCenter
                     text: "system"
                     color: Colors.on_surface
-                    font.pixelSize: 15
+                    font.pixelSize: Style.menuHeaderFontSize
                     font.bold: true
                 }
 
@@ -105,7 +105,7 @@ ExpandingPanel {
                     // exactly what no number on this panel can tell you.
                     text: Stats.lastSeen === "" ? "warming up" : "● " + Stats.lastSeen
                     color: Stats.lastSeen === "" ? Colors.error : Colors.success
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                     opacity: 0.9
                 }
             }
@@ -119,7 +119,7 @@ ExpandingPanel {
                     width: 52
                     text: "cpu"
                     color: Colors.on_surface_variant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
                 // track
                 Rectangle {
@@ -141,7 +141,7 @@ ExpandingPanel {
                 Text {
                     text: Stats.cpuPct + "%"
                     color: Colors.on_surface
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
             }
 
@@ -155,7 +155,7 @@ ExpandingPanel {
                     width: 52
                     text: "gpu"
                     color: Colors.on_surface_variant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
                 Rectangle {
                     width: 110
@@ -173,7 +173,7 @@ ExpandingPanel {
                 Text {
                     text: Stats.gpuPct + "%"
                     color: Colors.on_surface
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
             }
 
@@ -190,7 +190,7 @@ ExpandingPanel {
                     width: 52
                     text: "vram"
                     color: Colors.on_surface_variant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
                 Rectangle {
                     width: 110
@@ -208,7 +208,7 @@ ExpandingPanel {
                 Text {
                     text: Stats.vramUsedGb.toFixed(1) + "/" + Math.round(Stats.vramTotalGb) + " gb"
                     color: Colors.on_surface
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
             }
 
@@ -221,7 +221,7 @@ ExpandingPanel {
                     width: 52
                     text: "ram"
                     color: Colors.on_surface_variant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
                 Rectangle {
                     width: 110
@@ -239,7 +239,7 @@ ExpandingPanel {
                 Text {
                     text: Stats.memUsedGb.toFixed(1) + "/" + Stats.memTotalGb.toFixed(0) + " gb"
                     color: Colors.on_surface
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
             }
 
@@ -252,7 +252,7 @@ ExpandingPanel {
                     width: 52
                     text: "disk"
                     color: Colors.on_surface_variant
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
                 Rectangle {
                     width: 110
@@ -270,7 +270,7 @@ ExpandingPanel {
                 Text {
                     text: (Stats.disks.length ? ((Stats.disks[0].s - Stats.disks[0].u) / 1073741824).toFixed(0) + "g free" : "—")
                     color: Colors.on_surface
-                    font.pixelSize: 13
+                    font.pixelSize: Style.menuFontSize
                 }
             }
 
@@ -284,7 +284,7 @@ ExpandingPanel {
             Text {
                 text: "sensors"
                 color: Colors.on_surface
-                font.pixelSize: 15
+                font.pixelSize: Style.menuHeaderFontSize
                 font.bold: true
             }
 
@@ -318,13 +318,13 @@ ExpandingPanel {
                                 width: 120
                                 text: modelData.name
                                 color: Colors.on_surface_variant
-                                font.pixelSize: 13
+                                font.pixelSize: Style.menuFontSize
                             }
                             Text {
                                 property real t: Stats.temp(modelData.n, modelData.l)
                                 text: t < 0 ? "—" : Math.round(t) + "°c"
                                 color: t < 0 ? Colors.on_surface_variant : hardwareStriped.tempFill(t, 70, 90)
-                                font.pixelSize: 13
+                                font.pixelSize: Style.menuFontSize
                             }
                         }
                     }
@@ -339,6 +339,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰻫   " + Stats.cpuPct + "% " + Math.round(Stats.cpuTemp) + "°"
         }
     }
@@ -348,6 +349,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰢮   " + Stats.gpuPct + "% " + Math.round(Stats.gpuTemp) + "°"
         }
     }
@@ -357,6 +359,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰾆   " + Math.round(Stats.memPct * 100) + "%"
         }
     }
@@ -366,6 +369,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰋊   " + (Stats.disks.length ? Stats.disks[0].p : 0) + "%"
         }
     }

@@ -31,7 +31,7 @@ Rectangle {
         id: label
         anchors.centerIn: parent
         color: Colors.on_surface
-        font.pixelSize: 11
+        font.pixelSize: Style.menuFontSize
         text: btn.text
     }
 

@@ -168,7 +168,7 @@ Item {
                         return Colors.on_surface;
                     return typeof c === "function" ? c() : c;
                 }
-                font.pixelSize: 11
+                font.pixelSize: Style.panelFontSize
             }
         }
     }

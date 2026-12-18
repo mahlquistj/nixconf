@@ -24,10 +24,12 @@ PowerlinePanel {
             spacing: 8
             Text {
                 color: Colors.on_surface
+                font.pixelSize: Style.panelFontSize
                 text: ""
             }
             Text {
                 color: Colors.on_surface
+                font.pixelSize: Style.panelFontSize
                 text: Qt.formatDateTime(Clock.date, "ddd dd MMM yyyy")
             }
         }
@@ -39,10 +41,12 @@ PowerlinePanel {
             spacing: 8
             Text {
                 color: Colors.on_surface
+                font.pixelSize: Style.panelFontSize
                 text: "󰥔"
             }
             Text {
                 color: Colors.on_surface
+                font.pixelSize: Style.panelFontSize
                 text: Qt.formatDateTime(Clock.date, "hh:mm")
             }
         }

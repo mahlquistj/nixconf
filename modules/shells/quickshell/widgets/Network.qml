@@ -160,6 +160,7 @@ ExpandingPanel {
 
             Text {
                 color: network.color()
+                font.pixelSize: Style.panelFontSize
                 text: network.icon()
             }
 
@@ -202,13 +203,13 @@ ExpandingPanel {
 
                     Text {
                         color: network.color()
-                        font.pixelSize: 13
+                        font.pixelSize: Style.menuHeaderFontSize
                         text: network.current ? "󰤨  " + network.current.name : network.wired ? network.iconEthernet + "  " + network.wired.name : "󰖪  Not connected"
                     }
 
                     Text {
                         color: Colors.on_surface_variant
-                        font.pixelSize: 11
+                        font.pixelSize: Style.menuSubFontSize
                         text: {
                             if (network.ipText) {
                                 return "IPv4  " + network.ipText;
@@ -219,7 +220,7 @@ ExpandingPanel {
 
                     Text {
                         color: Colors.on_surface_variant
-                        font.pixelSize: 11
+                        font.pixelSize: Style.menuSubFontSize
                         text: {
                             const conn = NetworkConnectivity.toString(Networking.connectivity);
                             return (Networking.connectivity !== NetworkConnectivity.Unknown ? conn : "Not connected");
@@ -283,6 +284,7 @@ ExpandingPanel {
                                         Text {
                                             width: 18
                                             color: netRow.modelData.connected ? Colors.primary : Colors.on_surface_variant
+                                            font.pixelSize: Style.menuSubFontSize
                                             text: network.glyph(netRow.modelData)
                                         }
 
@@ -290,13 +292,14 @@ ExpandingPanel {
                                             width: netTexts.width - 18 - statusText.implicitWidth - 2 * netTexts.spacing
                                             color: netRow.modelData.connected ? Colors.primary : Colors.on_surface
                                             elide: Text.ElideRight
+                                            font.pixelSize: Style.menuSubFontSize
                                             text: netRow.modelData.name
                                         }
 
                                         Text {
                                             id: statusText
                                             color: Colors.on_surface_variant
-                                            font.pixelSize: 11
+                                            font.pixelSize: Style.menuSubFontSize
                                             text: netRow.modelData.connected ? "connected" : netRow.modelData.stateChanging ? "…" : ""
                                         }
                                     }
@@ -338,14 +341,14 @@ ExpandingPanel {
                         }
                         Text {
                             color: Colors.on_surface
-                            font.pixelSize: 13
+                            font.pixelSize: Style.menuFontSize
                             text: network.target ? network.target.name : ""
                         }
                     }
 
                     Text {
                         color: Colors.on_surface_variant
-                        font.pixelSize: 11
+                        font.pixelSize: Style.menuSubFontSize
                         text: network.target ? WifiSecurityType.toString(network.target.security) : ""
                     }
 
@@ -368,7 +371,7 @@ ExpandingPanel {
                             clip: true
                             echoMode: TextInput.Password
                             color: Colors.on_surface
-                            font.pixelSize: 12
+                            font.pixelSize: Style.menuSubFontSize
                             focus: true // popup has grabFocus: true
                             // live value: read from here, never stashed
                             onAccepted: if (network.target)
@@ -380,7 +383,7 @@ ExpandingPanel {
                     Text {
                         visible: network.wrongPw
                         color: Colors.error
-                        font.pixelSize: 11
+                        font.pixelSize: Style.menuSubFontSize
                         text: "Wrong password"
                     }
 

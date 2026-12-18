@@ -32,6 +32,19 @@ Item {
     /// the popup's `closed` signal may both write it.
     property bool open: false
 
+    // Mutual exclusion: taking the slot evicts the previous holder.
+    // The inner close fires this panel's own onOpenChanged synchronously
+    // (nulling the slot), so the assignment below always lands last.
+    onOpenChanged: {
+        if (open) {
+            if (Style.activePanel !== null && Style.activePanel !== panel)
+                Style.activePanel.open = false;
+            Style.activePanel = open ? panel : null;
+        } else if (Style.activePanel === panel) {
+            Style.activePanel = null;
+        }
+    }
+
     /// Simple tab text (ignored if `labelContent` is set).
     property string label: ""
 
@@ -60,7 +73,7 @@ Item {
     // Collapsed/appearance knobs (defaults mirror the hand-tuned look).
     property real collapsedInset: 6
     property real collapsedAlpha: Style.panelOpacity
-    property real expandedAlpha: Style.panelOpacity
+    property real expandedAlpha: Style.panelOpacityExpanded
     property real expandedBottomRadius: 12
 
     // ==== animation core ====
@@ -141,6 +154,7 @@ Item {
             visible: panel.labelContent === null
             sourceComponent: Text {
                 color: Colors.on_surface
+                font.pixelSize: Style.panelFontSize
                 text: panel.label
                 // faded out by half-time; real content lives in the popup
                 opacity: Math.max(0, 1 - panel.progress * 2)
@@ -184,7 +198,7 @@ Item {
 
         color: "transparent" // the ghost below paints the background
         implicitWidth: panel.menuWidth
-        implicitHeight: panel.menuHeight
+        implicitHeight: panel.menuHeight + panel.triggerHeight
         grabFocus: true
 
         // Materialize only once the morph has landed; floats dodge the
@@ -202,9 +216,9 @@ Item {
         anchor.rect.x: panel.hostWindow
             ? (panel.alignRight ? panel.hostWindow.width - panel.menuWidth : panel.windowX)
             : 0
-        anchor.rect.y: panel.triggerHeight
+        anchor.rect.y: 0
         anchor.rect.width: panel.menuWidth
-        anchor.rect.height: panel.menuHeight
+        anchor.rect.height: panel.menuHeight + panel.triggerHeight
 
         // Compositor dismissed us (outside click / Escape): state flows
         // back, progress retargets to 0, the ghost replays in reverse.

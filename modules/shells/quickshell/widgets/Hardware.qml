@@ -85,6 +85,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰻫   " + Stats.cpuPct + "% " + Math.round(Stats.cpuTemp) + "°"
         }
     }
@@ -94,6 +95,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰾆   " + Math.round(Stats.memPct * 100) + "%"
         }
     }
@@ -103,6 +105,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰋊   " + (Stats.disks.length ? Stats.disks[0].p : 0) + "%"
         }
     }
@@ -112,6 +115,7 @@ ExpandingPanel {
 
         Text {
             color: Colors.on_surface
+            font.pixelSize: Style.panelFontSize
             text: "󰢮   " + Stats.gpuPct + "% " + Math.round(Stats.gpuTemp) + "°"
         }
     }
