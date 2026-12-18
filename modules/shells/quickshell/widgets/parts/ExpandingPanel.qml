@@ -16,7 +16,7 @@
 //
 // Everything you customize per module: `label` (or slot content via
 // `labelContent`), `menuContent`, and the four geometry reals. Timing
-// comes from the Motion singleton, never from here — so all dropdowns
+// comes from the Style singleton, never from here — so all dropdowns
 // in the shell animate identically by construction.
 import Quickshell
 import QtQuick
@@ -47,7 +47,7 @@ Item {
     property real menuHeight: 200
     // Inner whitespace of the menu; one knob for every module's padding.
     property int menuPadding: 18
-    readonly property real triggerHeight: Motion.barHeight
+    readonly property real triggerHeight: Style.barHeight
 
     /// Set false when anchoring the module to the window's LEFT edge;
     /// the popup rect math mirrors accordingly.
@@ -58,9 +58,9 @@ Item {
     readonly property alias ghost: trigger
 
     // Collapsed/appearance knobs (defaults mirror the hand-tuned look).
-    property real collapsedInset: 14
-    property real collapsedAlpha: 0.8
-    property real expandedAlpha: 0.95
+    property real collapsedInset: 6
+    property real collapsedAlpha: Style.panelOpacity
+    property real expandedAlpha: Style.panelOpacity
     property real expandedBottomRadius: 12
 
     // ==== animation core ====
@@ -82,7 +82,10 @@ Item {
     states: State {
         name: "open"
         when: panel.open
-        PropertyChanges { target: panel; progress: 1 }
+        PropertyChanges {
+            target: panel
+            progress: 1
+        }
     }
 
     transitions: [
@@ -92,8 +95,8 @@ Item {
             NumberAnimation {
                 target: panel
                 property: "progress"
-                duration: Motion.expandDuration
-                easing.type: Motion.expandEasing
+                duration: Style.expandDuration
+                easing.type: Style.expandEasing
             }
         },
         Transition {
@@ -102,8 +105,8 @@ Item {
             NumberAnimation {
                 target: panel
                 property: "progress"
-                duration: Motion.collapseDuration
-                easing.type: Motion.collapseEasing
+                duration: Style.collapseDuration
+                easing.type: Style.collapseEasing
             }
         }
     ]
@@ -159,6 +162,21 @@ Item {
         onClicked: panel.open = !panel.open
     }
 
+    // x of this module in window coordinates, summed up the parent
+    // chain (module -> Row -> window contentItem). Reactive because the
+    // binding captures every .x read in the chain; mapToItem() is not.
+    // Needed because plain `x` is parent-relative — a right-anchored
+    // Row's children would otherwise report row-relative offsets.
+    readonly property real windowX: {
+        let sum = panel.x;
+        let p = panel.parent;
+        while (p) {
+            sum += p.x;
+            p = p.parent;
+        }
+        return sum;
+    }
+
     // ==== the popup shell (focus + dismissal + content) ====
 
     PopupWindow {
@@ -178,8 +196,11 @@ Item {
         // Assign anchor.rect.* individually: `rect` is a readonly object
         // property, not a grouped property, so the block form is invalid.
         anchor.window: panel.hostWindow
+        // Left-aligned menus open at the module's own position (mid-Row
+        // modules like a powerline strip would otherwise snap to x=0);
+        // right-aligned ones keep the pure window-edge subtraction.
         anchor.rect.x: panel.hostWindow
-            ? (panel.alignRight ? panel.hostWindow.width - panel.menuWidth : 0)
+            ? (panel.alignRight ? panel.hostWindow.width - panel.menuWidth : panel.windowX)
             : 0
         anchor.rect.y: panel.triggerHeight
         anchor.rect.width: panel.menuWidth

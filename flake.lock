@@ -348,6 +348,26 @@
         "type": "github"
       }
     },
+    "niri": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797605635,
+        "narHash": "sha256-8mbVLxAbxESJGMHpPhMMTj1N7Ivihatm6tmSUeRY5RQ=",
+        "owner": "niri-wm",
+        "repo": "niri",
+        "rev": "a39237aae728bc79331603437fd43dc392cfdc97",
+        "type": "github"
+      },
+      "original": {
+        "owner": "niri-wm",
+        "repo": "niri",
+        "type": "github"
+      }
+    },
     "nix-citizen": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -750,6 +770,7 @@
         "hytale": "hytale",
         "import-tree": "import-tree",
         "matugen-themes": "matugen-themes",
+        "niri": "niri",
         "nix-citizen": "nix-citizen",
         "nix-gaming": "nix-gaming",
         "nix-index-database": "nix-index-database",

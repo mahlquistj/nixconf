@@ -23,12 +23,12 @@ Scope {
             }
 
             // The strip height every module and mask region agrees on.
-            readonly property real stripHeight: Motion.barHeight
+            readonly property real stripHeight: Style.barHeight
 
             // When you add a second expanding module, extend this list;
             // the window stays permanently tall enough for the biggest
             // menu so no surface resize is ever animated.
-            readonly property real maxMenuHeight: Math.max(network.menuHeight)
+            readonly property real maxMenuHeight: Math.max(network.menuHeight, hardwareStriped.menuHeight)
 
             // Reserves space at the top edge so niri columns don't
             // underlap the bar. Set to 0 for a pure overlay.
@@ -54,37 +54,51 @@ Scope {
                     height: bar.stripHeight
                 }
                 Region {
-                    x: network.x
+                    x: network.windowX
                     y: bar.stripHeight
                     width: network.width
                     height: Math.max(0, network.height - bar.stripHeight)
                 }
+
+                Region {
+                    x: hardwareStriped.windowX
+                    y: bar.stripHeight
+                    width: hardwareStriped.width
+                    height: Math.max(0, hardwareStriped.height - bar.stripHeight)
+                }
             }
 
-            SlantPanel {
+            // Left row
+            Row {
                 anchors {
                     left: parent.left
                     top: parent.top
                 }
-                height: bar.stripHeight
-                Text {
-                    color: Colors.on_surface
-                    text: Qt.formatDateTime(clock.date, "HH:mm")
+
+                DateTime {
+                    id: datetime
+                }
+
+                SysTray {
+                    id: systray
                 }
             }
 
-            Network {
-                id: network
+            // Right row
+            Row {
                 anchors {
                     right: parent.right
                     top: parent.top
                 }
+
+                HardwareStriped {
+                    id: hardwareStriped
+                }
+
+                Network {
+                    id: network
+                }
             }
         }
-    }
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
     }
 }

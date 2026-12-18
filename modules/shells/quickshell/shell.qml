@@ -1,3 +1,5 @@
+//@ pragma UseQApplication
+
 // Entry point of the quickshell config, owned by the flake at
 // modules/shells/quickshell/shell.qml (symlinked into ~/.config/quickshell by
 // home-manager). Do not edit the home-dir copy: change the repo file

@@ -7,7 +7,17 @@
     nixosModules.niri = {pkgs, ...}: {
       programs = {
         xwayland.enable = true;
-        niri.enable = true;
+        niri = {
+          enable = true;
+          # Git build: the nixpkgs 26.04 release predates the SHM screencast
+          # fallback (niri-wm/niri#1791), so its DMA-BUF-only PipeWire offers
+          # fail negotiation ("no more input formats") with clients like
+          # OBS/GStreamer/Discord that can't take niri's dmabuf modifiers.
+          # See the `niri` input comment in flake.nix for when this can be
+          # dropped: once nixpkgs ships a niri newer than 26.04.
+          # (`inputs` is closed over from the flake-parts module args.)
+          package = inputs.niri.packages.${pkgs.system}.niri;
+        };
       };
 
       xdg.portal = {

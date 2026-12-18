@@ -41,9 +41,9 @@ PanelWindow {
     anchors.topMargin: margins.top
     spacing: 8
 
-    // The accent pairs, plus success.
+    // The accent pairs, plus success and warning.
     Repeater {
-      model: ["primary", "secondary", "tertiary", "error", "success"]
+      model: ["primary", "secondary", "tertiary", "error", "success", "warning"]
 
       Rectangle {
         id: accentChip
@@ -70,7 +70,8 @@ PanelWindow {
         "secondary_container",
         "tertiary_container",
         "error_container",
-        "success_container"
+        "success_container",
+        "warning_container"
       ]
 
       Rectangle {

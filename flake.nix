@@ -23,6 +23,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # niri: pinned to git on purpose. Nixpkgs ships 26.04, whose PipeWire
+    # screencast offers DMA-BUF frames only (no modifier-less SHM EnumFormat
+    # fallback), so any client that can't import niri's tiled dmabufs dies in
+    # format negotiation with "no more input formats" (niri-wm/niri#455).
+    # SHM support landed in PR niri-wm/niri#1791, merged 2026-09-12 — after
+    # the 26.04 tag. Drop this input once nixpkgs carries a niri release
+    # that contains it (i.e. the release after 26.04).
+    niri = {
+      url = "github:niri-wm/niri";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Color scheme
     catppuccin = {
       url = "github:catppuccin/nix";

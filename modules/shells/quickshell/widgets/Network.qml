@@ -146,15 +146,27 @@ ExpandingPanel {
         return Colors.surface;
     }
 
+    function connection() {
+        if (Networking.connectivity !== NetworkConnectivity.Unknown) {
+            return network.ipText;
+        }
+        return "Disconnected";
+    }
+
     // ==== label: what are we connected to, right now ====
     labelContent: Component {
         Row {
-            spacing: 6
+            spacing: 8
 
             Text {
                 color: network.color()
                 text: network.icon()
             }
+
+            // Text {
+            //     color: Colors.on_surface
+            //     text: network.connection()
+            // }
         }
     }
 

@@ -28,6 +28,15 @@
       })
 
       {
+        # Own this path outright: vicinae's upstream module declares the
+        # same file, and every package bump changes the manifest's store
+        # path. force = true keeps activation from aborting with
+        # "would be clobbered" if hm loses track of the previous generation.
+        home.file.".mozilla/native-messaging-hosts/com.vicinae.vicinae.json" = lib.mkForce {
+          source = "${vicinae-native-host}/lib/mozilla/native-messaging-hosts/com.vicinae.vicinae.json";
+          force = true;
+        };
+
         programs.vicinae = {
           enable = true;
 

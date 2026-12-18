@@ -217,6 +217,7 @@
         # mkOptionDefault so any profile can pin a different green.
         theme.matugen.customColors = lib.optionalAttrs config.theme.matugen.enable {
           success = lib.mkOptionDefault "#2E7D32";
+          warning = lib.mkOptionDefault "#F9A825";
         };
 
         # The upstream hm module gives us the package and the service unit;

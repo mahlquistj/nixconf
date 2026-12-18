@@ -5,9 +5,12 @@ import qs
 Item {
     id: root
 
-    property real alpha: 0.7
+    property real alpha: Style.panelOpacity
     property real topInset: 0
-    property real bottomInset: 14
+    // Matches PowerlinePanel's `slant: 6` edge angle (6 px over the
+    // 24 px bar). Change here and every tab follows — that is the
+    // point of the defaults.
+    property real bottomInset: 6
     property color fillColor: Colors.surface_container
     property color borderColor: Colors.outline_variant
     property real borderWidth: 0

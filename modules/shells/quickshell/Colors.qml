@@ -87,14 +87,18 @@ Singleton {
       property string tertiary_fixed_dim: "#3a3a5d"
       property string on_tertiary_fixed: "#11111b"
       property string on_tertiary_fixed_variant: "#e6e6ff"
-      // Not a built-in M3 role: matugen derives it from
-      // theme.matugen.customColors.success (defaulted by this flake's
-      // quickshell module). An older colors.json simply lacks the keys and
-      // keeps these fallbacks.
+      // Not built-in M3 roles: matugen derives these from
+      // theme.matugen.customColors.success / .warning (defaulted by this
+      // flake's quickshell module). An older colors.json simply lacks the
+      // keys and keeps these fallbacks.
       property string success: "#a6e3a1"
       property string on_success: "#12380b"
       property string success_container: "#265022"
       property string on_success_container: "#bff0b1"
+      property string warning: "#f9e2af"
+      property string on_warning: "#3a2d00"
+      property string warning_container: "#564200"
+      property string on_warning_container: "#fede9f"
     }
   }
 
@@ -151,4 +155,8 @@ Singleton {
   property alias on_success: palette.on_success
   property alias success_container: palette.success_container
   property alias on_success_container: palette.on_success_container
+  property alias warning: palette.warning
+  property alias on_warning: palette.on_warning
+  property alias warning_container: palette.warning_container
+  property alias on_warning_container: palette.on_warning_container
 }

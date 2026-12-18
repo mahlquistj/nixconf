@@ -50,5 +50,9 @@
   "success": "{{colors.success.default.hex}}",
   "on_success": "{{colors.on_success.default.hex}}",
   "success_container": "{{colors.success_container.default.hex}}",
-  "on_success_container": "{{colors.on_success_container.default.hex}}"
+  "on_success_container": "{{colors.on_success_container.default.hex}}",
+  "warning": "{{colors.warning.default.hex}}",
+  "on_warning": "{{colors.on_warning.default.hex}}",
+  "warning_container": "{{colors.warning_container.default.hex}}",
+  "on_warning_container": "{{colors.on_warning_container.default.hex}}"
 }

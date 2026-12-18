@@ -99,9 +99,6 @@
           libnotify
           bat
           fd
-
-          catppuccin-papirus-folders
-
           gcc
         ];
 
@@ -113,8 +110,12 @@
           EDITOR = "nvim";
           VISUAL = "nvim";
           SUDO_EDITOR = "nvim";
+          QS_ICON_THEME = "Papirus-Dark";
 
-          LIBDISCORD_VIDEO_DENY_CODECS = "av1,h264";
+          # Doesn't actually work.. :((
+          # LIBDISCORD_VIDEO_DENY_CODECS = "av1,h264";
+
+          WAYSCRIBER_TRAY_FORCE_PIXMAP = "1";
 
           # Hint electron apps to use wayland
           NIXOS_OZONE_WL = "1";
@@ -295,7 +296,13 @@
         };
       };
 
-      gtk.iconTheme = {name = "Papirus-Dark";};
+      gtk = {
+        enable = true;
+        iconTheme = {
+          name = "Papirus-Dark";
+          package = pkgs.papirus-icon-theme;
+        };
+      };
 
       xdg.mimeApps = {
         enable = true;
@@ -321,7 +328,7 @@
         _children = [
           {spawn-at-startup = ["swaync"];}
           {spawn-at-startup = ["udiskie"];}
-          {spawn-at-startup = ["solaar" "-w" "hide"];}
+          {spawn-at-startup = ["solaar" "-w" "hide" "-b" "symbolic"];}
           {spawn-at-startup = ["wayscriber" "-d"];}
           {spawn-at-startup = ["skwd-random-wallpaper"];}
           # Add bar later on
